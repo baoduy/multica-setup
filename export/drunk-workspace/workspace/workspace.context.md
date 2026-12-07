@@ -36,5 +36,5 @@ The open source repos of drunkcoding.net (github.com/baoduy) attached to this wo
 ## Reports and reads
 
 - Comment bodies are written to a file in your working directory and posted with `--content-file`; issue bodies with `--description-file`.
-- Read threads bounded: `multica issue comment list <id> --roots-only --summary --compact`, then `--thread <id> --tail 30` for the threads that matter.
+- Read threads bounded: `multica issue comment list <id> --roots-only --summary --compact --output json`, then `--thread <id> --tail 30 --compact --output json` for the threads that matter (`--compact` acts only on JSON output).
 - Completion and blocker comments use the shapes in `blocker-report`. Every claim cites `file:line`; no evidence, no claim.
