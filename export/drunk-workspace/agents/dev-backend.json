@@ -13,7 +13,7 @@
       "target_type": "workspace"
     }
   ],
-  "max_concurrent_tasks": 3,
+  "max_concurrent_tasks": 2,
   "runtime_config": {},
   "custom_args": [],
   "thinking_level": "high",
