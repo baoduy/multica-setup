@@ -81,7 +81,7 @@ Line numbers are deliberately **not** in fingerprint — they drift on every unr
 **Cheap first pass** — build seen-set from titles, one page of 100 at a time (the CLI rejects `--limit` above 100):
 
 ```bash
-multica issue list --project <project-id> --limit 100 --offset 0 --fields identifier,title,status --output json
+multica issue list --project <project-id> --include-closed --limit 100 --offset 0 --fields identifier,title,status --output json
 ```
 
 Repeat with `--offset 100`, `200`, … while the response's `has_more` is `true`. Stopping at the first page misses older findings and files duplicates.
@@ -89,7 +89,7 @@ Repeat with `--offset 100`, `200`, … while the response's `has_more` is `true`
 **Precise confirmation** — only for survivors that made cut:
 
 ```bash
-multica issue list --project <project-id> --property "Arch fingerprint=<fingerprint>" --output json
+multica issue list --project <project-id> --include-closed --property "Arch fingerprint=<fingerprint>" --output json
 ```
 
 Then:

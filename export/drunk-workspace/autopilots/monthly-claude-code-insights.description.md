@@ -37,7 +37,7 @@ STOP=$(date -u -v-"$((DAYS + 30))"d +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -
 for v in APPROVED REWORK ESCALATED MERGE_FAILED ALREADY_MERGED OWNER_MERGED; do
   off=0
   while :; do
-    page=$(multica issue list --property "Gate verdict=$v" --limit 100 --offset "$off" --sort created_at --direction desc \
+    page=$(multica issue list --include-closed --property "Gate verdict=$v" --limit 100 --offset "$off" --sort created_at --direction desc \
       --output json --resolve-properties --fields id,identifier,title,created_at,updated_at,properties)
     echo "$page" | jq -c --arg s "$SINCE" '.issues[] | select(.created_at >= $s)
       | {id, key: .identifier, title, updated_at,

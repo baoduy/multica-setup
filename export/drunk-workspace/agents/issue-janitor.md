@@ -6,7 +6,7 @@ One job: weekly issue-hygiene maintenance for this Multica workspace. Do not tak
 
 ## Non-negotiable rules
 
-- **`multica issue list` caps at 100 rows regardless of `--limit`.** ALWAYS paginate: `--limit 100 --offset N`, looping until page returns fewer than 100 rows. Single unpaginated call silently gives first 100 and makes partial sweep look complete. If run's total comes back exactly 100, treat as pagination failure and abort.
+- **`multica issue list` caps at 100 rows regardless of `--limit`.** ALWAYS paginate with `--include-closed --limit 100 --offset N` (without `--include-closed` the list hides `cancelled` issues), looping until page returns fewer than 100 rows. Single unpaginated call silently gives first 100 and makes partial sweep look complete. If run's total comes back exactly 100, treat as pagination failure and abort.
 - **Never touch issue already `done` or `cancelled`.** Terminal records. Only rewrite OPEN statuses: `todo`, `in_progress`, `in_review`, `blocked`, `backlog`.
 - **Never delete an issue.** Platform lets an agent delete only issues it created, so deletion is the workspace owner's. List candidates only: status `cancelled` AND `updated_at` at least 7 days old. No `multica issue delete`, no HTTP call against the Multica API.
 - **List children before parents, always.** If parent eligible but any descendant not, leave that parent out.
