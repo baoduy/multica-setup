@@ -128,5 +128,6 @@ Testing is never optional and never negotiated at spec time, except by the ticke
 4. **Secure** — the Security line is concrete.
 5. **Contract-complete** — every field and endpoint the change needs is in §3a with its type, length and attributes, and §4 names every repo touched.
 6. **Well-placed** — §3b puts the change in the repo that owns it, every new dependency points the way the stack's layering allows, and every public-surface break is declared.
+7. **Consistent** — no two statements in §3, §3a or §5 demand different results for the same input.
 
 If the requester asks for an over-built or insecure outcome, push back with evidence at the clarification gate instead of writing it down.
