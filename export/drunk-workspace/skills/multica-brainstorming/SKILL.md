@@ -77,6 +77,8 @@ A guess on every question, because reacting to a wrong guess is faster than writ
 
 **Listen for "want vs. should want".** Answers that sound like best practice without specifics — "scalable", "clean architecture", "the standard approach", "we're supposed to…" — hide the real ask. Ask in the next round: *"If you didn't have to justify this to anyone, what would you actually want?"*
 
+**Post every round top-level.** `multica issue comment add <id> --content-file <path>` with no `--parent`, even when the run's reply instructions give one. The requester's reply wakes the agent that wrote the comment it answers. Under another agent's comment (a gate's handoff line, a member's line) that agent is woken and you are not. The same holds for the preview (step 4) and for every reminder.
+
 Then **STOP and wait**, ticket `blocked`. The round comment is the blocker; post no separate `## BLOCKER`. The requester's reply wakes you; flip the ticket `in_progress` before you work on it. Repeat until zero open questions remain.
 
 **Only a written reply answers.** A status move, a resolved thread, or silence is not an answer and never confirms a guess. On such a wake, post ONE short comment listing the numbers still open, with the requester's mention, and stop.
