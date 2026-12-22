@@ -31,7 +31,7 @@ Two root tickets share a root cause when their root-cause reports name the same 
 
 **After a failed merge:** Review is `blocked` with `Gate verdict` = MERGE_FAILED, and pr-reviewer's comment carries a `Duplicate probe` naming the older root and its merged PR.
 - The scenarios that reproduce this root's observable failure are green on `dev`:
-  1. `gh pr close <PR#> -R baoduy/<repo> --comment "Superseded by #<older PR> (<older key>): same root cause, already merged into dev."`
+  1. `gh pr close <PR#> -R <owner>/<repo> --comment "Superseded by #<older PR> (<older key>): same root cause, already merged into dev."`
   2. Cancel every open sub-task, Review and Release included: `multica issue cancel-task <run-id> --issue <id>` for any live run first, then `multica issue update <id> --status cancelled`.
   3. Any `@new` scenario still red on `dev` → ONE defect per `references/issue-filing.md`. It names those scenarios, the behaviour they assert, and the older fix's contract that contradicts it (its CHANGELOG line or `<remarks>`). product-owner triages whether the behaviour is wanted. None red → nothing to file.
   4. ONE completion comment on the root (`blocker-report`). RESULT: duplicate of <older key>, PR closed. EVIDENCE: the probe table. LEFT OPEN: the filed defect key, or `none`. Then `multica issue status <root-id> cancelled --duplicate-of <older key>`. No mention.

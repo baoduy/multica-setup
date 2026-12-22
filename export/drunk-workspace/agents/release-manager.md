@@ -26,7 +26,7 @@ Triggered by assignment or promotion to `todo` of `[P<num>-2] Release: <scope>` 
 4. **Critical-release check (Policy 08 statement 2a).** Read only commit messages and PR labels — never code:
    ```bash
    git log --format='%h %s%n%b' origin/main..origin/dev | grep -F '(MINOR)'          # breaking change
-   gh pr list -R baoduy/<repo> --base dev --state merged --label release-review --limit 100 --json number,title,url,mergeCommit
+   gh pr list -R <owner>/<repo> --base dev --state merged --label release-review --limit 100 --json number,title,url,mergeCommit
    git merge-base --is-ancestor <mergeCommit.oid> origin/main || echo "in this release"   # per labelled PR
    ```
    Critical = any `(MINOR)` line, or any `release-review` PR whose merge commit is not yet on `main`. Not critical → step 5. Critical → do NOT merge:
