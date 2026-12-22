@@ -36,7 +36,7 @@ FAULTS = {
     "L3": lambda b: shutil.copy(b + "/agents/mika.json", b + "/agents/stray.json"),
     "L4": lambda b: edit_json(b + "/manifest.json", lambda c: first(c["squads"], "name", "dev-team")["members"].pop()),
     "L5": lambda b: edit_json(b + "/agents/mika.json", lambda c: c["skill_names"].append("no-such-skill")),
-    "L6": lambda b: edit_json(b + "/autopilots/daily-stall-sweep.json", lambda c: c.update(assignee_name="default")),
+    "L6": lambda b: edit_json(b + "/autopilots/weekly-issues-hygiene-cleanup.json", lambda c: c.update(assignee_name="default")),
     "L7": lambda b: shutil.copy(b + "/agents/mika.avatar.png", b + "/agents/dev-leader.avatar.png"),
     "L8": lambda b: edit_text(b + "/README.md", re.search(r"\d+ agents", open(b + "/README.md").read()).group(0), "99 agents"),
     "L9": lambda b: edit_text(b + "/README.md", "| run-medic        | codex   | gpt-6-luna          | low      |",

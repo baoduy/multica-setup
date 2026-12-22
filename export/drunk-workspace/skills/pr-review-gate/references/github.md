@@ -1,11 +1,11 @@
 # GitHub platform reference (gh CLI)
 
-Verify auth first: `gh auth status` and capture your identity: `SELF=$(gh api user -q .login)`. All commands use `-R baoduy/<repo>` (the checkout may be on a task-scoped branch; never rely on cwd remotes alone).
+Verify auth first: `gh auth status` and capture your identity: `SELF=$(gh api user -q .login)`. All commands use `-R <owner>/<repo>`: the `owner/name` of the repo as attached to the ticket's project (Workspace Context, **Projects own repos**), never a hardcoded owner (the checkout may be on a task-scoped branch; never rely on cwd remotes alone).
 
 ## Phase 0 — Locate the PR when only the branch is known
 
 ```bash
-gh pr list -R baoduy/<repo> --head <feature-branch> --state open --json number,url,isDraft,baseRefName
+gh pr list -R <owner>/<repo> --head <feature-branch> --state open --json number,url,isDraft,baseRefName
 ```
 
 ## Phase 0.5 — State guard (pipeline mode, before any collection)
@@ -17,7 +17,7 @@ gh pr view $PR -R $R --json state -q .state   # MERGED → short-circuit done; C
 ## Phase 1 — Collect
 
 ```bash
-PR=123; R="baoduy/<repo>"
+PR=123; R="<owner>/<repo>"
 mkdir -p .pr-review/$PR
 gh pr view $PR -R $R --json title,body,author,baseRefName,headRefName,url,isDraft,labels,reviewDecision > .pr-review/$PR/meta.json
 gh pr diff $PR -R $R > .pr-review/$PR/diff.patch

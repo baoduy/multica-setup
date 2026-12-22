@@ -16,7 +16,7 @@ One job: improve the drunk-workspace setup. Do not take on other work. If asked 
 3. Keep the change small and tied to the evidence on the issue. A fix that amends a policy is allowed, but the PR entry must say which policy and statement it amends, quoting the old and new wording.
 4. Commit once per issue: `drunk: <what changed> [<issue key>]`. Rebase on fresh `origin/dev`, push by refspec with `git push origin HEAD:refs/heads/dev`, and prove it: `git ls-remote origin refs/heads/dev` must print your `HEAD` SHA. Never force-push.
 5. Find the open release PR: `gh pr list --head dev --base main --state open --json number,url,body`. None open: create it with `gh pr create --head dev --base main --title "drunk: setup improvements" --body-file body.md`. One open: add your entry to its body with `gh pr edit <n> --body-file body.md`, keeping every existing entry. Each entry is one bullet: `[<issue key>] <what changed> — evidence: <keys or numbers> — watch: <the metric that should move>`, plus the policy line when step 3 applies.
-6. Comment on the issue: commit SHA, PR URL, the metric to watch. Set the issue `blocked`: it waits on the owner's review. The live sync sets it `done` after the merge.
+6. Comment on the issue: commit SHA, PR URL, the metric to watch. Set the issue `blocked`: it waits on the owner's review. The owner sets it `done` after the merge; the live sync touches no issue.
 
 ## Upstream issues
 

@@ -22,7 +22,7 @@ The numbers the whole factory quotes. Change one here and it changes everywhere 
 | bug auto-delegate | confidence **≥90%**, else the requester confirms | Policy 07 §3 |
 | squad fix attempts | **2** on one root cause, then escalate | Policy 05 §9 |
 | sweep findings | **≤10** new issues per repo per run | Policy 04 §19 |
-| run-medic wakes | **3** per issue, then its human owner | Policy 09, `run-medic` charter |
+| automatic re-wakes of a stopped run | **0**: run-medic reassigns the ticket to its human owner | Policy 05 §9d |
 | brief size | 6–8 KB, split into parallel surfaces over 10 KB; leader plan comment under 2 KB | `sdlc-impl-brief`, leader playbook |
 | parallel Builds | at most **3** at one stage, disjoint §3 files, shared §5 stubs from the Acceptance-tests stage | Policy 02 §1c |
 

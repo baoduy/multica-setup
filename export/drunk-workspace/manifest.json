@@ -537,15 +537,6 @@
       "had_webhook_trigger": false
     },
     {
-      "title": "🌤️ Daily Stall Sweep",
-      "file": "autopilots/daily-stall-sweep.json",
-      "source_id": "adb0a338-da08-4014-9d19-8005e736dfdb",
-      "assignee_type": "agent",
-      "assignee_name": "Mika",
-      "project_title": "drunk-others",
-      "had_webhook_trigger": false
-    },
-    {
       "title": "🚀 Monthly npm Upgrade — Pulumi repos",
       "file": "autopilots/monthly-npm-upgrade-pulumi-repos.json",
       "source_id": "e73086e2-da68-41e5-be03-213009001736",
@@ -612,7 +603,7 @@
   "labels_file": "labels/labels.json",
   "labels_count": 12,
   "properties_file": "properties/properties.json",
-  "properties_count": 9,
+  "properties_count": 8,
   "mcp_servers_file": null,
   "mcp_servers_count": 0,
   "workspace_file": "workspace/workspace.json"

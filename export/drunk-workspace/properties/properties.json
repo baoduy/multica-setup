@@ -95,13 +95,5 @@
     "icon": "flag",
     "archived": false,
     "options": []
-  },
-  {
-    "name": "Wake count",
-    "type": "number",
-    "description": "Times the hourly run-recovery autopilot has woken this issue after a transient run failure. At 3 the autopilot stops waking it and hands it to the issue's human owner to review. 4 means the hand-off or a permanent-failure report is posted and the autopilot will not touch the issue again.",
-    "icon": "",
-    "archived": false,
-    "options": []
   }
 ]

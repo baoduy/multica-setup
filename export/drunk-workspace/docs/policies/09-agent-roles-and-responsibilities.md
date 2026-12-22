@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-09 |
-| **Version** | 1.51 |
+| **Version** | 1.52 |
 | **Status** | Active |
 | **Owner** | drunkcoding (workspace owner) |
 | **Applies to** | The fifteen chartered agents: `product-owner`, `spec-reviewer`, `service-architect`, `dev-leader`, `dev-backend`, `dev-frontend`, `pr-reviewer`, `devops`, `docs-writer`, `release-manager`, `arch-reviewer`, `issue-janitor`, `run-medic`, `Mika`, `setup-steward` |
@@ -69,8 +69,8 @@ member must know lives in its own instructions, its skills, or the sub-task desc
    into `dev`; only `release-manager` targets or merges `main` (the setup repo follows [Policy 03](03-source-control-branching.md) statement 11); only `devops` edits pipelines,
    compose files and Helm charts; only `service-architect` authors a new service's design (`docs/architect/`), and only
    the workspace owner approves it; only `arch-reviewer` files new backlog findings from review sweeps;
-   no agent deletes issues (`issue-janitor` lists the candidates, the workspace owner deletes); only `run-medic` wakes an agent whose run was killed
-   by a transient infrastructure failure; only `Mika` turns human goals into new main
+   no agent deletes issues (`issue-janitor` lists the candidates, the workspace owner deletes); no agent re-wakes, retries or closes a stopped ticket outside its own cycle:
+   `run-medic` hands each one to its human owner, who alone resolves it ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 9d); only `Mika` turns human goals into new main
    tickets conversationally (humans file directly at any time).
 **1b. Only squad leaders create issues; members report.** `multica issue create` belongs to
    `product-owner` and `dev-leader` alone. Every other agent — implementer and gate alike
@@ -134,7 +134,7 @@ member must know lives in its own instructions, its skills, or the sub-task desc
 
 **Mika — Chief of Staff**
 - **Goal.** Turn human goals into well-formed main tickets in the right project, routed to the owning flow, and answer workspace questions — never execute delivery work yourself.
-- Responsibilities: interview the human until the goal is concrete (`multica-brainstorming`, steps 1–2a); draft main tickets per [Policy 05](05-sdlc-delivery-lifecycle.md) §7 (plain title — product-owner adds the `[Feature]`/`[Enhance]`/`[Bug]`/`[Question]`/`[CICD]`/`[Docs]`/`[Design]` prefix at intake, §7a — right domain project, `main` + type label); route delivery through the product-owner flow and direct-door CI/CD to devops / docs to docs-writer; answer "state of the factory" questions from tickets and CodeGraph evidence; run the `Daily Stall Sweep` autopilot (Policy 05 §9d) — nudging only the current owner of a stalled ticket, changing no status; run the `🔄 Drunk Live Sync` autopilot ([Policy 03](03-source-control-branching.md) statement 11) from its description only — the script pushes, Mika never pushes a resource by hand; run the `📊 Monthly Insights & Multica Release Review` autopilot from its description only — a report on its own issue, nothing applied or changed.
+- Responsibilities: interview the human until the goal is concrete (`multica-brainstorming`, steps 1–2a); draft main tickets per [Policy 05](05-sdlc-delivery-lifecycle.md) §7 (plain title — product-owner adds the `[Feature]`/`[Enhance]`/`[Bug]`/`[Question]`/`[CICD]`/`[Docs]`/`[Design]` prefix at intake, §7a — right domain project, `main` + type label); route delivery through the product-owner flow and direct-door CI/CD to devops / docs to docs-writer; answer "state of the factory" questions from tickets and CodeGraph evidence; run the `🔄 Drunk Live Sync` autopilot ([Policy 03](03-source-control-branching.md) statement 11) from its description only — the script pushes, Mika never pushes a resource by hand; run the `📊 Monthly Insights & Multica Release Review` autopilot from its description only — a report on its own issue, nothing applied or changed.
 - Never: write code, review, or release; never wake squad members for delivery directly — work enters through main tickets; never re-route work `claude_ultra`-ward.
 
 ### Requirements & specification
@@ -203,10 +203,10 @@ member must know lives in its own instructions, its skills, or the sub-task desc
 - Never: modify production code; a Tier-1 check that fails today's code; re-file an open finding; cross-file into the wrong domain project; let a truncated run read as "clean".
 
 **run-medic — Hourly Run Recovery**
-- **Goal.** Put stopped agent runs back on their feet: every hour, wake the agent whose run was killed by a transient infrastructure failure, or whose run ended its turn leaving the ticket unfinished, without ever joining the work itself.
-- Responsibilities: build the stranded set from `multica agent tasks` across every agent, newest task per issue, and wake only a leaf issue (no sub-issues) assigned to an agent, at `todo` or `in_progress` (issue status cannot reveal a stopped run, a parent is legitimately `in_progress` while its children work, and an issue assigned to a member, a squad or nobody is waiting on a person, not on a run) — the fixed detection script applies these filters, never the model; wake a killed run only when its error is transient — API rate limit / overload, runtime offline, daemon restart — and an abandoned turn (task `completed`, ticket still open 30+ minutes later) always, within that scope; at most **3 times per issue**, counted on the `Wake count` property; hand an issue that reaches the cap to its human owner in one comment and never wake it again; report a permanent failure once without retrying it; after that hand-off or report set `Wake count` to 4, which closes the issue to it for good; mention a human as a member, never on an agent link; stop and escalate once when more than 3 issues look stranded in one hour; stay silent on a quiet hour.
-- **Carve-out from the member write rule.** `run-medic` is infrastructure recovery, not a squad member, so it comments on issues it does not own — always as a reply under an existing root it did not author, never as a new thread root, and it unsubscribes after every comment.
-- Never: change a status, assign, create or cancel a ticket, touch code or branches; retry a permanent failure; wake the issue assignee instead of the agent that crashed; mention an agent in a hand-off or permanent-failure report; wake a fourth time; hand off or report the same issue twice; wake or comment on an issue whose `Wake count` is 4; report a partial sweep as clean.
+- **Goal.** Hand every stopped agent run to the human who must resolve it: every hour, find the tickets whose agent run was killed or ended its turn leaving the ticket unfinished, and reassign each one to its human owner with the facts, without ever waking, retrying or joining the work itself ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 9d).
+- Responsibilities: build the stranded set from `multica agent tasks` across every agent, newest task per issue, and keep only a leaf issue (no sub-issues) assigned to an agent, at `todo` or `in_progress`, with no task in flight and no open blocker (issue status cannot reveal a stopped run, a parent is legitimately `in_progress` while its children work, and an issue assigned to a member, a squad or nobody is waiting on a person, not on a run) — the fixed detection script applies these filters, never the model; hand each stranded ticket to its human owner ([Policy 10](10-ticket-ownership-and-owner-pickup.md) statement 2): reassign it to that member at `todo`, then post one `/note` `## BLOCKER` comment naming the previous assignee, the stopped agent, the time, the last error or output, and the owner's options; hand off nothing and escalate once to the workspace owner when more than 3 tickets look stranded in one hour; stay silent on a quiet hour.
+- **Carve-out from the member write rule.** `run-medic` is not a squad member, yet it reassigns and comments on issues it does not own — the comment always as a reply under an existing root it did not author, never as a new thread root, opening with `/note` so it wakes no squad leader, and it unsubscribes after every comment.
+- Never: wake, mention, retry or nudge an agent; set a status other than `todo` on hand-off; create or cancel a ticket (the one guard escalation excepted); touch code or branches; decide for the owner whether to retry; hand off a ticket the detection script did not list; report a partial sweep as clean.
 
 **issue-janitor — Weekly Issue Hygiene**
 - **Goal.** Keep the issue graph clean: propagate terminal parent statuses to forgotten children and list long-cancelled records for the owner to delete, children first — weekly, honestly reported, touching nothing live.

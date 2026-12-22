@@ -63,12 +63,12 @@ assigned to decides which briefing the leader follows.
 
 | Agent | Role | Entry |
 |---|---|---|
-| **Mika** | Chief of Staff: turns a human goal into a main ticket in the right project and routes it | Human conversation; also runs the live sync and stall sweep autopilots |
+| **Mika** | Chief of Staff: turns a human goal into a main ticket in the right project and routes it | Human conversation; also runs the live sync and monthly insights autopilots |
 | **devops** | CI/CD, build/publish automation, Helm charts (Workflow D) | product-owner, or a requester assigns it directly |
 | **docs-writer** | Library and API docs, only when a human asks (Workflow E) | product-owner, or a requester assigns it directly |
 | **service-architect** | Design of a new service before its first code (Workflow F) | product-owner only |
 | **arch-reviewer** | Monthly architecture sweep; files findings, opens test/config-only enforcement PRs | Autopilot |
-| **run-medic** | Hourly recovery of runs killed by transient failures | Autopilot |
+| **run-medic** | Hourly hand-off of stopped runs to the ticket's human owner; never re-wakes | Autopilot |
 | **issue-janitor** | Weekly status propagation and cleanup of cancelled issues | Autopilot |
 | **setup-steward** | Weekly retro of this setup; fixes land on `dev` of this repo | Autopilot (see [improvement loop](drunk-setup-improvement-loop.md)) |
 | **claude_ultra** | Platform assistant; never routed factory work | Human |
@@ -198,7 +198,6 @@ From `export/drunk-workspace/autopilots/*.json`:
 | Autopilot | Schedule | Agent | Status |
 |---|---|---|---|
 | 🔁 Hourly Run Recovery | hourly at :05 UTC | run-medic | active |
-| 🌤️ Daily Stall Sweep | daily 09:00 SGT | Mika | paused |
 | 🧽 Weekly Issues Hygiene Cleanup | Sun–Mon 09:00 SGT | issue-janitor | active |
 | 🔁 Weekly Multica Setup Retro | Mon 09:00 SGT | setup-steward | active |
 | 🔄 Drunk Live Sync | webhook (merge to `main`) | Mika | active |
