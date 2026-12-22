@@ -27,7 +27,7 @@ Interactive diagram: `.archify/workflow-setup-improvement-loop/setup-improvement
                                                                         Mika runs
                                                                         scripts/drunk-live-sync.py
                                                                           │
-                          fix issues set done, tag live/drunk moves ◀─────┘
+                                               tag live/drunk moves ◀─────┘
 ```
 
 `main` is what the live drunk workspace runs. The tag `live/drunk` marks the
@@ -133,9 +133,10 @@ live.
 
 - **Prefer a merge commit.** A squash merge leaves `dev` diverged from `main`,
   so the next PR shows old commits again. After a squash, merge `main` back
-  into `dev` (`git merge origin/main` on `dev`; no content changes). Fix issues
-  are closed either way, because the sync reads issue keys from the full
-  commit messages.
+  into `dev` (`git merge origin/main` on `dev`; no content changes).
+- **Close the fix issues yourself.** After the merge, set each `blocked` fix
+  issue in the PR `done`. The sync reads no issue key and touches no issue
+  but its own.
 - **Rework:** comment on the fix issue. `setup-steward` adds a commit on `dev`.
 - **Reject:** say so on the fix issue. `setup-steward` reverts its commit on
   `dev`, removes its PR entry and cancels the issue.
@@ -162,8 +163,8 @@ each changed file:
 
 Outcomes:
 
-- **`synced`** (exit 0): every change is live. The tag moves, fix issues
-  named `[DRK-n]` in the merged commits go `done`, the sync issue goes `done`.
+- **`synced`** (exit 0): every change is live. The tag moves and the sync
+  issue goes `done`. No other issue is touched.
 - **`up-to-date`** (exit 0): nothing to do; the sync issue goes `done`.
 - **`blocked`** (exit 2): something is unsupported or failed. The tag stays,
   and the sync issue lists the manual steps. Apply them, reply `accept`, and
