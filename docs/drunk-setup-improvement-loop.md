@@ -76,7 +76,7 @@ deduped against open ones, each with:
 - **Where**: the bundle file and section to change.
 - **Watch**: the metric that should move if the fix works.
 
-One-offs, transient infrastructure errors (run-medic's job) and anything
+One-offs, transient infrastructure errors (run-medic hands them to the owner) and anything
 that would change a gate bar, cap, weight or deduction go into the retro's
 report for the owner instead of an issue. The retro also checks whether
 earlier fixes moved their Watch metric and asks about reverting one that did

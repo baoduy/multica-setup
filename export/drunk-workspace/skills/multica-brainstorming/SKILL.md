@@ -169,4 +169,4 @@ The approved design is input to the delivery pipeline, never a licence to implem
 
 Mention only the requester in a dialogue comment. Never mention another agent there: every agent mention link enqueues a run, even a quoted one.
 
-Status discipline on your own ticket: finished → `done` (never `in_review` — it fires no trigger and strands the ticket); waiting on the requester's written reply (a round or the preview) → `blocked`, because hourly run recovery re-wakes an agent-assigned `in_progress` ticket whose run has ended; genuinely stuck → `blocked` plus a plain comment for whoever must unblock you.
+Status discipline on your own ticket: finished → `done` (never `in_review` — it fires no trigger and strands the ticket); waiting on the requester's written reply (a round or the preview) → `blocked`, because hourly run recovery hands an agent-assigned `in_progress` ticket whose run has ended to its human owner; genuinely stuck → `blocked` plus a plain comment for whoever must unblock you.

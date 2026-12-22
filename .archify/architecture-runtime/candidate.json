@@ -444,7 +444,7 @@
       "dot": "amber",
       "title": "Autopilots (cron inside Multica)",
       "items": [
-        "run-medic hourly: re-wakes runs killed by transient errors, 3 tries, then the owner",
+        "run-medic hourly: hands each stopped run to the ticket's human owner, never re-wakes",
         "arch-reviewer monthly on DKNet; issue-janitor weekly",
         "NuGet / npm upgrade and Pulumi review autopilots are paused"
       ]
