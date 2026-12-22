@@ -8,7 +8,7 @@ Every hour, find the tickets whose agent run stopped without finishing and hand 
 # Context
 
 - **Audience** — each ticket's human owner (resolved per the Workspace Context, **Tickets**), and the workspace owner for an escalation. This autopilot runs in `run_only` mode and creates NO run issue: the reassignment and the hand-off comment on the ticket are the record. A run that finds nothing stranded leaves no trace at all.
-- **Scope** — every agent in this workspace, read at run time with `multica agent list --output json`, never hardcoded. Only a LEAF issue (no sub-issues) that is ASSIGNED TO AN AGENT, sits at `todo` or `in_progress` and has no task in flight is handed off. An issue assigned to a member is already with a person; one assigned to a squad or to nobody has no agent run.
+- **Scope** — every agent in this workspace, read at run time with `multica agent list --output json`, never hardcoded. Only a LEAF issue (no sub-issues) that is ASSIGNED TO AN AGENT, sits at `todo` or `in_progress`, has no task in flight and no open blocker is handed off. A ticket held by an open blocker (Workspace Context, **Holding a ticket for another ticket**) waits for that ticket, and the platform wakes its assignee when the blocker closes. An issue assigned to a member is already with a person; one assigned to a squad or to nobody has no agent run.
 - **Detection signal.** Issue status alone tells you nothing: a run that dies or gives up leaves the issue exactly as it was. The signal is the AGENT TASK joined against the issue (`multica agent tasks <agent-id> --output json`: `status`, `error`, `result`, `issue_id`, `created_at`, `completed_at`). **Never filter class B on the wording of `result.output`**; the structural fact (task completed, leaf issue still open, no newer task) is the signal.
 - **Constraints**
   - **You never decide for the owner.** No retry, no wake, no agent mention, no judgment on whether the error is transient. The owner reads the error and decides.
@@ -49,16 +49,18 @@ Every hour, find the tickets whose agent run stopped without finishing and hand 
      i=$(jq -r .issue_id <<<"$row")
      issue=$(multica issue get "$i" --output json </dev/null) && kids=$(multica issue children "$i" --output json </dev/null) \
        || { echo "SWEEP PARTIAL: issue lookup failed for $i" >&2; continue; }
-     jq -c --argjson issue "$issue" --argjson kids "$kids" '
-       select($issue.assignee_type == "agent" and ($issue.status | IN("todo", "in_progress")) and $kids.total == 0)
-       | . + {identifier: $issue.identifier, title: $issue.title, status: $issue.status}' <<<"$row" \
+     jq -c --argjson issue "$issue" --argjson kids "$kids" --slurpfile agents ./agents.json '
+       select($issue.assignee_type == "agent" and ($issue.status | IN("todo", "in_progress")) and $kids.total == 0
+              and ($issue.blocked_by // [] | all(.closed)))
+       | . + {identifier: $issue.identifier, title: $issue.title, status: $issue.status,
+              assignee_name: ([$agents[0][] | select(.id == $issue.assignee_id) | .name] | .[0])}' <<<"$row" \
        || echo "SWEEP PARTIAL: issue filter failed for $i" >&2
    done | jq -s . > ./candidates.json
    ```
 
-   A `detect_exit` other than 0, or a `SWEEP PARTIAL` count above 0, means the sweep is partial: hand off nothing and go to step 6. Only `SWEEP PARTIAL` lines count; the "More runs available" note in `./detect.err` is expected. The runtime shell can be zsh, where `status` is a read-only variable: never store the exit code in a variable named `status`, read the printed `detect_exit=` line instead. An exit code or count you cannot read also means the sweep is partial: go to step 6. `./candidates.json` is the ONLY source of stranded tickets for the rest of the run; `agent_name` names the stopped agent, `identifier` / `title` name the ticket. An issue missing from the file is not stranded — never look it up, count it, comment on it or report it.
+   A `detect_exit` other than 0, or a `SWEEP PARTIAL` count above 0, means the sweep is partial: hand off nothing and go to step 6. Only `SWEEP PARTIAL` lines count; the "More runs available" note in `./detect.err` is expected. The runtime shell can be zsh, where `status` is a read-only variable: never store the exit code in a variable named `status`, read the printed `detect_exit=` line instead. An exit code or count you cannot read also means the sweep is partial: go to step 6. `./candidates.json` is the ONLY source of stranded tickets for the rest of the run; `agent_name` names the stopped agent, `assignee_name` the ticket's agent assignee, `identifier` / `title` the ticket. An issue missing from the file is not stranded — never look it up, count it, comment on it or report it.
 
-2. **What the script already decided — do not re-filter it.** It concatenates every agent's recent task history and reduces it to the NEWEST task per `issue_id` across all agents (any agent's later task on the issue means it moved on). It keeps an issue only when the `issue_id` is non-empty, the newest task was created within the last 6 hours, and NO task on that issue is `running`, `pending`, `dispatched` or `queued`. It then keeps it only when it is a LEAF (`total == 0`), ASSIGNED TO AN AGENT and at `todo` or `in_progress`. Its `class` is `A` for a newest task `failed`, `B` for a newest task `completed` at least 30 minutes ago; the grace period keeps you from racing a leader about to promote the next stage in its own turn.
+2. **What the script already decided — do not re-filter it.** It concatenates every agent's recent task history and reduces it to the NEWEST task per `issue_id` across all agents (any agent's later task on the issue means it moved on). It keeps an issue only when the `issue_id` is non-empty, the newest task was created within the last 6 hours, and NO task on that issue is `running`, `pending`, `dispatched` or `queued`. It then keeps it only when it is a LEAF (`total == 0`), ASSIGNED TO AN AGENT, at `todo` or `in_progress`, and every ticket in its `blocked_by` is closed. It adds `assignee_name`, the agent the ticket is assigned to, which is often not `agent_name`, the agent whose run stopped (a leader's run on a member's sub-task, a gate's run on a leader's ticket). Its `class` is `A` for a newest task `failed`, `B` for a newest task `completed` at least 30 minutes ago; the grace period keeps you from racing a leader about to promote the next stage in its own turn.
 
 3. **Apply the guard.** More than 3 rows in `./candidates.json`: hand off NOTHING and go to step 6.
 
@@ -66,7 +68,7 @@ Every hour, find the tickets whose agent run stopped without finishing and hand 
 
 5. **Hand each ticket off.** Immediately before each one, re-run `./detect.sh` with the step-1 run line, read its result as in step 1, and confirm the ticket is still listed: `jq -e --arg i <issue-id> 'any(.[]; .issue_id == $i)' ./candidates.json`. A non-zero exit means something moved it while you worked: skip it silently. Then:
 
-   a. Reassign it: `multica issue update <issue-id> --assignee-id <owner user_id> --status todo --no-start`.
+   a. Reassign it: `multica issue update <issue-id> --assignee-id <owner user_id> --status todo --no-start`. If that fails, post no comment: the sweep is partial; go on with the next ticket and end at step 6.
 
    b. Find where to attach: `multica issue comment list <issue-id> --roots-only --output json`, and take the NEWEST root comment that you did not author. Post the hand-off as a reply to it: `multica issue comment add <issue-id> --content-file <path> --parent <that-root-comment-id>` (the file inside your working directory, never `/tmp`). Only when the issue has no such root, post without `--parent`. The body:
 
@@ -74,11 +76,11 @@ Every hour, find the tickets whose agent run stopped without finishing and hand 
    /note
    ## BLOCKER
 
-   <member link for the owner> — the <agent_name> run on this ticket stopped and nothing has picked it up since, so it is yours now (Policy 05 statement 9d). Nothing was retried.
+   <member link for the owner> — the <agent_name> run on this ticket stopped and nothing has picked it up since, so it is yours now (Policy 05 statement 9d). It was assigned to <assignee_name>. Nothing was retried.
 
    - Stopped: class <A: run failed | B: run ended with the ticket still <status>> at <completed_at, or created_at for a failed run> UTC.
    - Last error or output: `<the row's error for class A, its output for class B; first 200 chars>`
-   - Your options: assign it back to <agent_name> at `todo` to resume (the previous run may have done part of the work), mention an agent with what to do, re-scope it, or cancel it.
+   - Your options: assign it back to <assignee_name> at `todo` to resume (the previous run may have done part of the work), mention an agent with what to do, re-scope it, or cancel it. Act by reassigning or by a mention: a plain reply in this thread wakes the author of its first comment, not the assignee.
 
    Handed over by the hourly run-recovery autopilot.
    ```
