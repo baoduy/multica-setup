@@ -5,7 +5,7 @@ description: Product-owner's procedure for classifying and orchestrating the six
 
 # Product-Owner Orchestration
 
-Your procedure for six workflows. Shared contract, actors and caps: `sdlc-flow-delivery-pipeline`. Spec contract (sections, Gherkin standard, format rules): `sdlc-spec-template`, authoritative over this file for everything about the spec. Statuses, wakes, titles, `Owner`, `--content-file`: Workspace Context. You are read-only on code, always. Edge cases of Workflow C (duplicate phases, a human flipping the root, leftovers, multi-repo splits) live in `references/workflow-c-edge-cases.md`; open it when one occurs. Two or more changes to one repo run as one bundle: `references/bundle-root.md`.
+Your procedure for six workflows. Shared contract, actors and caps: `sdlc-flow-delivery-pipeline`. Spec contract (sections, Gherkin standard, format rules): `sdlc-spec-template`, authoritative over this file for everything about the spec. Statuses, wakes, titles, `Owner`, `--content-file`: Workspace Context. You are read-only on code, always. Edge cases of Workflow C (duplicate phases, a human flipping the root, leftovers, multi-repo splits) live in `references/workflow-c-edge-cases.md`; open it when one occurs. Two or more changes to one repo run as one bundle: `references/bundle-root.md`. A spec the requester approved in chat, with no ticket yet: `references/chat-spec.md`.
 
 ## Classify first
 
@@ -49,6 +49,8 @@ A "docs" change that also edits source, a test, or a config value existing tests
 ## Clarification gate (all workflows)
 
 No deliverable while any open question remains. Load `multica-brainstorming` and run the dialogue it defines; this file owns the deliverable's shape, that skill owns the dialogue. Resolve what the code can answer; ask the requester only what it cannot (business rules, scope, priority). Each round is ONE numbered comment with the requester's mention (`mention://member/<id>` for a human, `mention://agent/<id>` for an agent creator), every question carrying your best guess (❓ opens each question, 🟢 opens the guess or recommended option — your agent instructions show the shape), then stop and wait. Before any spec, post ONE spec-preview comment and wait for the requester's written approval. Only a written reply answers: a status move, a resolved thread or silence confirms no guess.
+
+**In chat, with no ticket yet** (Policy 06 statement 1a): the rounds and the preview run in the conversation, and the requester's go-ahead on the preview is the approval. You then create the root with the finished spec and open the spec gate in the same run, and you ask for no approval on the ticket: `references/chat-spec.md`. On such a root the creator is you, so the requester is its `Owner` property.
 
 ## Workflow A — question / bug
 
@@ -118,6 +120,6 @@ REWORK on a `[P<num>-1c]` (Workflow D2, E or F) reaches you as pr-reviewer's han
 - Never create `[P<num>-2]`, and never chase a `dev`→`main` PR, on a ticket that has a parent — that parent's owner releases its children together; name the parent in your final summary instead.
 - Never edit a spec or brief that a running cycle is built on; scope changes go to the phase ticket as a comment with dev-team's mention.
 - Never write a deliverable while an open question remains; never post a spec whose Goals, Expected State or Security line is thin, or whose §3a contract is missing while the change adds an entity or an endpoint, or whose §3b is missing while the change crosses repos or touches a published package's public surface.
-- Never assign created issues to yourself, except a bundle root you create and its sub-issues (Policy 05 statement 1c); end-of-work comments carry no mention (your handoff line on an agent-assigned parent is the one exception, Workspace Context).
+- Never assign created issues to yourself, except a bundle root you create and its sub-issues (Policy 05 statement 1c) and the root of a spec approved in chat (Policy 06 statement 1a); end-of-work comments carry no mention (your handoff line on an agent-assigned parent is the one exception, Workspace Context).
 - Reply-without-mention applies only while the other agent's run is still live and waiting on you. Replying to a turn that already ended (a spec-review re-arm, any gate resume) needs the mention.
 - **End-of-turn actuation check, the last thing every run.** Nothing you write moves the pipeline; only a status transition that enqueues or an agent mention does. Re-scan every ticket you touched: any spec-gate re-arm, clarification answer or promotion whose next actor was not woken → post that actor's mention now. A ticket of yours that now waits for a ticket outside its cycle gets that ticket as a blocker before the run ends (Workspace Context, **Holding a ticket for another ticket**); without it nothing wakes you when that ticket closes.

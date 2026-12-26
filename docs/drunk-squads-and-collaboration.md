@@ -102,7 +102,9 @@ These come from the Workspace Context and Policy 09:
 
 Interactive diagram: `.archify/workflow-feature-delivery/feature-delivery.html`.
 
-1. **Intake.** A human states a goal, through Mika or directly. product-owner
+1. **Intake.** A human states a goal, through Mika, directly on a ticket, or in
+   chat with product-owner (it then creates the root with the approved spec,
+   Policy 06 statement 1a). product-owner
    classifies the ticket (Workflows A–F), moves it to the project that owns
    the repo, labels and prefixes it.
 2. **Clarify and spec.** product-owner asks numbered questions until none

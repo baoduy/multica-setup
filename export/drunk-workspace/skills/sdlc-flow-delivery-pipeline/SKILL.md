@@ -36,7 +36,7 @@ The numbers the whole factory quotes. Change one here and it changes everywhere 
 - **devops** — CI/CD pipelines, package-publish automation, docker-compose files, Helm charts (any `Chart.yaml`). Lands as `chore/<issue-key>` PR to `dev`, gated by pr-reviewer. Never enters the squad flow, never gets a spec gate.
 - **docs-writer** — library and API feature docs with `archify` diagrams, written only when a human asks. Lands as `docs/<issue-key>` PR to `dev`, gated by pr-reviewer. Never enters the squad flow, never gets a spec gate.
 - **service-architect** — designs a new service before its first code: `docs/architect/` in the new repo, with `archify` diagrams, per `service-design-template`. Delegated by product-owner only. Lands as `design/<issue-key>` PR to `dev`, scored by pr-reviewer and merged only on the owner's reply A. The merged design binds every later spec, impl-brief and PR in that repo.
-- **Humans** — the requester (root creator) and the resolved owner (`Owner` property). Business clarifications and escalations only.
+- **Humans** — the requester (root creator; on a root product-owner created from chat, its `Owner`) and the resolved owner (`Owner` property). Business clarifications and escalations only.
 
 ## Workflows
 

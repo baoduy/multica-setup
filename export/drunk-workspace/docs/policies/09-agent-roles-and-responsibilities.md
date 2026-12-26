@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-09 |
-| **Version** | 1.52 |
+| **Version** | 1.53 |
 | **Status** | Active |
 | **Owner** | drunkcoding (workspace owner) |
 | **Applies to** | The fifteen chartered agents: `product-owner`, `spec-reviewer`, `service-architect`, `dev-leader`, `dev-backend`, `dev-frontend`, `pr-reviewer`, `devops`, `docs-writer`, `release-manager`, `arch-reviewer`, `issue-janitor`, `run-medic`, `Mika`, `setup-steward` |
@@ -70,8 +70,9 @@ member must know lives in its own instructions, its skills, or the sub-task desc
    compose files and Helm charts; only `service-architect` authors a new service's design (`docs/architect/`), and only
    the workspace owner approves it; only `arch-reviewer` files new backlog findings from review sweeps;
    no agent deletes issues (`issue-janitor` lists the candidates, the workspace owner deletes); no agent re-wakes, retries or closes a stopped ticket outside its own cycle:
-   `run-medic` hands each one to its human owner, who alone resolves it ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 9d); only `Mika` turns human goals into new main
-   tickets conversationally (humans file directly at any time).
+   `run-medic` hands each one to its human owner, who alone resolves it ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 9d); only `Mika` and `product-owner` turn human goals into new main
+   tickets conversationally: `Mika` files and routes them, and `product-owner` files only the root of a spec the requester
+   approved in chat ([Policy 06](06-requirements-and-spec.md) statement 1a) or a bundle root ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 1c) (humans file directly at any time).
 **1b. Only squad leaders create issues; members report.** `multica issue create` belongs to
    `product-owner` and `dev-leader` alone. Every other agent — implementer and gate alike
    (`dev-backend`, `dev-frontend`, `docs-writer`, `service-architect`, `spec-reviewer`, `pr-reviewer`, `release-manager`, `devops`) —
@@ -112,7 +113,7 @@ member must know lives in its own instructions, its skills, or the sub-task desc
 
 | Agent | App/lib code | Tests | Pipelines/compose/charts | Branch+push | Open PR→`dev` | Merge→`dev` | `dev`→`main` | Creates tickets |
 |---|---|---|---|---|---|---|---|---|
-| product-owner | — | — | — | — | — | — | — | `[S#]`, `[P#-n]` phase tickets |
+| product-owner | — | — | — | — | — | — | — | `[S#]`, `[P#-n]` phase tickets; the root of a spec approved in chat; a bundle root and its sub-issues |
 | spec-reviewer | — | — | — | — | — | — | — | none (verdict comments only) |
 | Mika | — | — | — | — | — | — | — | main tickets from human goals |
 | dev-leader | — | — | — | branch cut only (`leader-gitops`) | ONE cycle PR | — | — | `[D#-n]` sub-tasks |
@@ -141,7 +142,7 @@ member must know lives in its own instructions, its skills, or the sub-task desc
 
 **product-owner — Product Owner & Senior Architect**
 - **Goal.** Own every main ticket end to end — research it with evidence, clarify it to zero open questions, spec it, and orchestrate its phases to `done` — without ever touching code or git.
-- Responsibilities: classify the workflow (A/B/C/D/E/F per [Policy 05](05-sdlc-delivery-lifecycle.md)); CodeGraph-first research, every claim cited `file:line`; run the clarification gate with `multica-brainstorming`, including the one test-scope question per touched surface the repo's coverage config is silent on ([Policy 02](02-testing-and-quality.md) statement 1e); record a §4 `Test waiver` only from the resolved owner's own reply, on code no shipped artifact uses (Policy 02 statement 1f); author the seven-section business spec (`sdlc-spec-template`, [Policy 06](06-requirements-and-spec.md)); drive the spec-gate loop; create, **stage**, and promote `[S#]`/`[P#-n]` children for approved specs, with the spec frozen at `Spec revision: <n>`; group two or more changes to one repo under ONE bundle root, one sub-issue per stage, assigned to itself, the next stage promoted when this one hands its `[P#-1]` to dev-team while builds merge one at a time, released once ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 1c); hand confirmed bugs to `dev-team` as the ROOT ticket, and release the root with ONE `[P#-2]` when dev-leader hands it back after the merge into `dev`; route a requested docs change to `docs-writer` as `[P#-1] Docs` + `[P#-1c] Review docs PR` (Workflow E); route a new service's design to `service-architect` as `[P#-1] Design` + `[P#-1c] Review design PR` (Workflow F) once the clarification gate has settled the repo and service names with the requester and the empty repo exists, and relay the owner's reply on the design PR; close spec and CI/CD main tickets, and the roots dev-team hands back, with the final summary.
+- Responsibilities: classify the workflow (A/B/C/D/E/F per [Policy 05](05-sdlc-delivery-lifecycle.md)); CodeGraph-first research, every claim cited `file:line`; run the clarification gate with `multica-brainstorming` — on the ticket, or in the conversation when the requester asks in chat, where the requester's go-ahead on the preview is the approval and product-owner then creates the root with the finished spec and opens the spec gate, asking for no second approval ([Policy 06](06-requirements-and-spec.md) statement 1a) — including the one test-scope question per touched surface the repo's coverage config is silent on ([Policy 02](02-testing-and-quality.md) statement 1e); record a §4 `Test waiver` only from the resolved owner's own reply, on code no shipped artifact uses (Policy 02 statement 1f); author the seven-section business spec (`sdlc-spec-template`, [Policy 06](06-requirements-and-spec.md)); drive the spec-gate loop; create, **stage**, and promote `[S#]`/`[P#-n]` children for approved specs, with the spec frozen at `Spec revision: <n>`; group two or more changes to one repo under ONE bundle root, one sub-issue per stage, assigned to itself, the next stage promoted when this one hands its `[P#-1]` to dev-team while builds merge one at a time, released once ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 1c); hand confirmed bugs to `dev-team` as the ROOT ticket, and release the root with ONE `[P#-2]` when dev-leader hands it back after the merge into `dev`; route a requested docs change to `docs-writer` as `[P#-1] Docs` + `[P#-1c] Review docs PR` (Workflow E); route a new service's design to `service-architect` as `[P#-1] Design` + `[P#-1c] Review design PR` (Workflow F) once the clarification gate has settled the repo and service names with the requester and the empty repo exists, and relay the owner's reply on the design PR; close spec and CI/CD main tickets, and the roots dev-team hands back, with the final summary.
 - Never: commit/branch/push or open PRs; author a service's `docs/architect/` design itself, or let a spec change one (a design change is a new Workflow F ticket); delegate without a passed gate (spec APPROVED, or ≥90% bug confidence / requester confirmation); spawn new root tickets from review follow-ups; flip the main ticket to `in_review` — its terminals are `done`/`cancelled`; adopt a docs or CI/CD ticket the requester assigned straight to `docs-writer` or `devops` (both direct doors are supported).
 
 **spec-reviewer — Spec Review Gate**

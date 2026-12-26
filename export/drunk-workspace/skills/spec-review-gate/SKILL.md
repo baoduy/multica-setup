@@ -16,7 +16,7 @@ Comprehensive review of product-owner Workflow B spec with weighted 1–10 score
 
 ## Collect
 
-1. Read your review sub-task, then PARENT main ticket (`multica issue get <parent-id> --output json`): spec is main ticket's **description**. Read its recent comments for requester's clarification answers (context for §4 Scope decisions).
+1. Read your review sub-task, then PARENT main ticket (`multica issue get <parent-id> --output json`): spec is main ticket's **description**. Read its recent comments for requester's clarification answers (context for §4 Scope decisions). A root product-owner created from chat holds one `Approved in chat` comment and no rounds (Policy 06 statement 1a): its §4 Decisions lines are the record, and the missing rounds are not a finding.
 2. Round bookkeeping: read the `Gate round` property on YOUR review sub-task (`multica issue property list <subtask-id> --output json`). Unset = no rework rounds yet (round 0).
 3. Check out every repo spec's Scope section names: `multica repo checkout <url> --ref dev` (fall back to no `--ref` if `dev` does not exist). At each repo root, foreground (never `&`): `codegraph status . 2>/dev/null | grep -q "Nodes:" || codegraph init --yes .` — the folder alone proves nothing, only `Nodes:` from `codegraph status` does. Read each repo's `CLAUDE.md`/`AGENTS.md` too: its own conventions decide which repo and context own what, and they override the generic stack rules below.
 
