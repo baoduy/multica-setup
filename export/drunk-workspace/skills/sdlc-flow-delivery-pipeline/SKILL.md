@@ -22,7 +22,7 @@ The numbers the whole factory quotes. Change one here and it changes everywhere 
 | bug auto-delegate | confidence **≥90%**, else the requester confirms | Policy 07 §3 |
 | squad fix attempts | **2** on one root cause, then escalate | Policy 05 §9 |
 | sweep findings | **≤10** new issues per repo per run | Policy 04 §19 |
-| automatic re-wakes of a stopped run | **0**: run-medic reassigns the ticket to its human owner | Policy 05 §9d |
+| automatic re-wakes of a stopped run | **0**: run-medic flips the ticket `blocked` and escalates to its human owner on the root | Policy 05 §9d |
 | brief size | 6–8 KB, split into parallel surfaces over 10 KB; leader plan comment under 2 KB | `sdlc-impl-brief`, leader playbook |
 | parallel Builds | at most **3** at one stage, disjoint §3 files, shared §5 stubs from the Acceptance-tests stage | Policy 02 §1c |
 
@@ -36,7 +36,7 @@ The numbers the whole factory quotes. Change one here and it changes everywhere 
 - **devops** — CI/CD pipelines, package-publish automation, docker-compose files, Helm charts (any `Chart.yaml`). Lands as `chore/<issue-key>` PR to `dev`, gated by pr-reviewer. Never enters the squad flow, never gets a spec gate.
 - **docs-writer** — library and API feature docs with `archify` diagrams, written only when a human asks. Lands as `docs/<issue-key>` PR to `dev`, gated by pr-reviewer. Never enters the squad flow, never gets a spec gate.
 - **service-architect** — designs a new service before its first code: `docs/architect/` in the new repo, with `archify` diagrams, per `service-design-template`. Delegated by product-owner only. Lands as `design/<issue-key>` PR to `dev`, scored by pr-reviewer and merged only on the owner's reply A. The merged design binds every later spec, impl-brief and PR in that repo.
-- **Humans** — the requester (root creator; on a root product-owner created from chat, its `Owner`) and the resolved owner (`Owner` property). Business clarifications and escalations only.
+- **Humans** — the requester (root creator; on a root product-owner created from chat, its `Owner`) and the resolved owner (the root's `Owner` property). Business clarifications and escalations only, and only on the root ticket: a person owns no sub-ticket and is never asked on one (Policy 10).
 
 ## Workflows
 
@@ -66,7 +66,7 @@ All traffic inside a squad is routed by its leader: members write only on their 
 
 ## Verification before promotion
 
-`done` says the assignee finished, not that the deliverable is correct. Before promoting the next stage: `[S<num>]` → verdict APPROVED; `[P<num>-1]` (dev-team) → pr-reviewer's score reported and `multica issue pull-requests <id> --output json` shows a PR into `dev` with `state: merged` and no close intent; `[P<num>-1]` (devops, docs-writer, service-architect) → an open PR based on `dev`; `[P<num>-1c]` → merged; `[P<num>-2]` → the `dev`→`main` PR merged. Unsatisfied → resolve on that owner's ticket with its agent mention; never promote past it.
+`done` says the assignee finished, not that the deliverable is correct. Before promoting the next stage: `[S<num>]` → verdict APPROVED, or ESCALATED and `done` on the owner's option A; `[P<num>-1]` (dev-team) → pr-reviewer's score reported and `multica issue pull-requests <id> --output json` shows a PR into `dev` with `state: merged` and no close intent; `[P<num>-1]` (devops, docs-writer, service-architect) → an open PR based on `dev`; `[P<num>-1c]` → merged; `[P<num>-2]` → the `dev`→`main` PR merged. Unsatisfied → resolve on that owner's ticket with its agent mention; never promote past it.
 
 ## Branch and release strategy
 
@@ -78,14 +78,16 @@ Stage N's barrier fires only when every sub-task at stage ≤ N is terminal (`do
 
 ## Human touch points
 
+Every row that reaches a person reaches them on the ROOT ticket: a clarification round or a bug confirmation in its own shape, a stopped run as run-medic's `## ESCALATION`, every other one as ONE `## ESCALATION` comment the root's agent posts with the owner's mention. The owner replies in that thread. No sub-ticket is assigned to a person or carries a member mention (Policy 10 statement 8).
+
 | Gate | Cap | Then |
 |---|---|---|
-| business clarification | — | requester, always |
-| spec review | 5 rework rounds | `[S<num>]` reassigned to the resolved owner at `todo` |
+| business clarification | — | requester, always, on the root ticket |
+| spec review | 5 rework rounds | `[S<num>]` `blocked` at ESCALATED; product-owner escalates on the root with options — A accept as it is · B one more round with guidance · C park · D cancel |
 | bug confidence | < 90% | requester confirms before delegation |
-| PR review | 3 rework rounds (a passing PR never reaches a human; a failed merge goes to dev-leader) | Review sub-task reassigned to the resolved owner at `todo` with options — A merge as-is · B one more round · C park · D close; the owner replies with dev-leader's mention and the pipeline waits until then |
-| squad fix attempts | 2 on one root cause | phase cycle → product-owner mentioned on the phase ticket; root cycle → resolved owner by reassignment |
+| PR review | 3 rework rounds (a passing PR never reaches a human; a failed merge goes to dev-leader) | Review `blocked` at ESCALATED with its options report; the root's agent (product-owner on a phase cycle, dev-leader on a root cycle) escalates on the root — A merge as-is · B one more round · C park · D close; dev-leader carries out the owner's reply and the pipeline waits until then |
+| squad fix attempts | 2 on one root cause | phase cycle → dev-leader mentions product-owner on the phase ticket, and product-owner escalates on the root; root cycle → dev-leader escalates on the root |
 | defect found by a member | — | leader files ONE `bug-report` ticket assigned to product-owner at `todo`, `Owner` set; Workflow A's confidence gate decides whether a human confirms |
 | review leftovers | — | in-scope: cleared by pr-reviewer in-cycle; out-of-scope: dropped unless a defect or security finding with a named reproduction |
-| service design | every design PR | `[P<num>-1c]` reassigned to the resolved owner at `todo` with options (A merge · B revise with guidance · C park · D close); the owner replies with product-owner's mention, product-owner relays; pr-reviewer merges on A |
-| release | critical: a `release-review` PR in `origin/main..origin/dev` (a `(MINOR)` break the approved spec declared is not critical) | not critical → automated; critical → release ticket reassigned to the resolved owner at `todo` with options (A merge now · B hold); release-manager merges on the owner's reply A |
+| service design | every design PR | `[P<num>-1c]` `blocked` with its options report; product-owner escalates on the root (A merge · B revise with guidance · C park · D close) and relays the owner's reply; pr-reviewer merges on A |
+| release | critical: a `release-review` PR in `origin/main..origin/dev` (a `(MINOR)` break the approved spec declared is not critical) | not critical → automated; critical → release ticket `blocked` with its options report; product-owner escalates on the root (A merge now · B hold) and re-arms release-manager on the owner's reply A |

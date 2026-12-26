@@ -69,7 +69,7 @@ The ticket is context, not just the code:
 
 Ask ONLY what research cannot answer: business rules, scope, priorities, trade-off preferences.
 
-Each round is ONE comment, mentioning the requester — `mention://member/<id>` for a human, `mention://agent/<id>` for an agent creator (`creator_type`/`creator_id` from `multica issue get`). On a ticket product-owner created itself (a root from chat, a bundle root, a bundle sub-issue) the creator is product-owner, so the requester is the ticket's `Owner` property:
+Each round is ONE comment, mentioning the requester — `mention://member/<id>` for a human, `mention://agent/<id>` for an agent creator (`creator_type`/`creator_id` from `multica issue get`). On a ticket product-owner created itself (a root from chat, a bundle root, a bundle sub-issue) the creator is product-owner, so the requester is the root ticket's `Owner` property:
 
 - **My read:** your one-line hypothesis of what the requester wants, with an honest 0–100% confidence. Below ~70%, add on the same line what is still missing (who it is for, why now, what success looks like, the binding constraint). Keep what the requester said apart from what you assumed.
 - **Numbered questions**, each with **Guess:** and the evidence behind it. Ask only questions that do not depend on each other's answers; a dependent question waits for the next round.
@@ -79,7 +79,7 @@ A guess on every question, because reacting to a wrong guess is faster than writ
 
 **Listen for "want vs. should want".** Answers that sound like best practice without specifics — "scalable", "clean architecture", "the standard approach", "we're supposed to…" — hide the real ask. Ask in the next round: *"If you didn't have to justify this to anyone, what would you actually want?"*
 
-**Post every round top-level.** `multica issue comment add <id> --content-file <path>` with no `--parent`, even when the run's reply instructions give one. The requester's reply wakes the agent that wrote the comment it answers. Under another agent's comment (a gate's handoff line, a member's line) that agent is woken and you are not. The same holds for the preview (step 4) and for every reminder.
+**Post every round top-level, on the root ticket.** `multica issue comment add <id> --content-file <path>` with no `--parent`. product-owner on a sub-issue it runs posts the round on the ROOT ticket and opens it with the sub-issue's key and title: a person is asked on the root only (Policy 10 statement 8), and their reply in that thread wakes it. Any other agent whose ticket is a sub-ticket asks no person: it hands the question up (Workspace Context). The server rejects a top-level comment from a run that a comment on that same ticket started: there, post the round as your reply and end it with `Add <your name>'s mention to your reply.` as plain text. The requester's reply wakes the agent that wrote the comment it answers. Under another agent's comment (a gate's handoff line, a member's line) that agent is woken and you are not. The same holds for the preview (step 4) and for every reminder.
 
 Then **STOP and wait**, ticket `blocked`. The round comment is the blocker; post no separate `## BLOCKER`. The requester's reply wakes you; flip the ticket `in_progress` before you work on it. Repeat until zero open questions remain.
 

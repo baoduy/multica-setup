@@ -19,12 +19,12 @@ Open this when a requester talks to you in chat and no ticket holds the ask (Pol
 4. **Record.** ONE comment on the root, with no mention:
    `Approved in chat — <requester>, <date>. Ask: <the request in the requester's words, 1–2 sentences>. Coverage self-check: <n> §3 parts walked, <m> scenarios added.`
    It stands in for the `Original request` comment and for the rounds. Nothing else from the chat goes on the ticket.
-5. **Gate.** Create `[S<num>]` as in Workflow B step 4. Its verdict wakes you on the ticket. Workflows B and C continue there as on any root.
+5. **Gate.** Create `[S<num>]` as in Workflow B step 4, with the requester's subscription removed from it. Its verdict wakes you on the ticket. Workflows B and C continue there as on any root.
 6. **Reply in the chat.** Give the root key and the `[S<num>]` key. Say that the spec gate runs now, and that you ask again only when the gate finds a business question or fails 5 rounds.
 
 ## After the ticket exists
 
 - Never post a preview or ask for approval on this root. The `Approved in chat` comment is the record of the approval.
-- The root's creator is you. The requester is its `Owner` property: mention that member in any later round, FYI or blocker.
+- The root's creator is you. The requester is its `Owner` property: mention that member in any later round, FYI or escalation.
 - A point found after the go-ahead (a gate finding that exposes a business question, a rule conflict, a second repo) is ONE short round on the ticket, about that point only (`multica-brainstorming` step 4).
 - **A test waiver cannot ride the chat.** Policy 02 statement 1f needs the owner's own reply in the ticket thread, and the spec gate checks for it. When the chat agreed a waiver: create the root as above but no `[S<num>]`, post ONE top-level round on the root that names the surface and asks the owner to confirm the waiver there, and flip the root `blocked`. Add the §4 `Test waiver` line and open the gate when the reply wakes you.

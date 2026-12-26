@@ -3,16 +3,16 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-10 |
-| **Version** | 1.4 |
+| **Version** | 1.5 |
 | **Status** | Active |
-| **Owner** | product-owner (sets Owner on the tickets it creates; every agent shares the resolution duty) |
+| **Owner** | product-owner (sets `Owner` on the roots it creates; every agent shares the resolution duty) |
 | **Applies to** | Every ticket in the workspace — main tickets, spec-review sub-tasks, phase tickets, dev sub-tasks, gate handoffs, arch/BDD findings, and autopilot-filed issues |
 | **Related skills** | [`sdlc-flow-delivery-pipeline`](../../skills/sdlc-flow-delivery-pipeline/SKILL.md) · [`sdlc-flow-po-orchestration`](../../skills/sdlc-flow-po-orchestration/SKILL.md) · [`sdlc-flow-squad-leader-playbook`](../../skills/sdlc-flow-squad-leader-playbook/SKILL.md) · [`spec-review-gate`](../../skills/spec-review-gate/SKILL.md) · [`pr-review-gate`](../../skills/pr-review-gate/SKILL.md) |
 | **Enforced at** | product-owner, squad leaders, spec/PR gates, arch-reviewer, autopilots |
 
 > **Authority.** This policy is the source of truth for *who the human owner of a ticket is*
 > and *how an agent finds them*. The related skills **implement** the resolution order and
-> the set-on-create rule; the `Owner` custom-property definition below is the shared
+> the root-only ownership rule; the `Owner` custom-property definition below is the shared
 > mechanism. Amend this policy first, then cascade — see
 > [change control](00-policies-index.md#change-control).
 
@@ -22,16 +22,20 @@
    agent needs the human owner of a ticket
                  │
                  ▼
-   ① ticket's own `Owner` property set? ───────────────── yes ─▶ that member
+   walk parent_issue_id up to the ROOT ticket (a root is its own root)
+                 │
+                 ▼
+   ① ROOT ticket's `Owner` property set? ──────────────── yes ─▶ that member
                  │ no
                  ▼
-   ② nearest ancestor's custom `Owner` (walk parent_id to root)? ─ yes ─▶ that member
-                 │ no
-                 ▼
-   ③ ROOT ticket creator_type == member? ───────────────── yes ─▶ root creator_id
+   ② ROOT ticket creator_type == member? ───────────────── yes ─▶ root creator_id
                  │ no (agent creator / lookup failed)
                  ▼
-   ④ workspace owner (multica workspace member list, role owner)  ◀── LAST resort
+   ③ workspace owner (multica workspace member list, role owner)  ◀── LAST resort
+
+   A person owns the ROOT only, and is asked there only: ONE `## ESCALATION` comment
+   on the root, with their mention. A sub-ticket is owned by its assignee agent:
+   no `Owner`, no member assignee, no member mention, no member subscriber.
 ```
 
 ## Purpose
@@ -41,14 +45,14 @@ escalating a blocker — resolved the human inconsistently. Some walked to the R
 first; the review gates skipped straight to the **workspace owner**. On an agent-created
 root (a QC-filed defect, an arch finding promoted to a bug) that shortcut always landed on
 the workspace owner, so *every* ticket appeared to be owned by one person (an owner-pickup incident in a sibling
-workspace, see CHANGELOG). This policy makes ownership **explicit, propagated, and resolved the same way by
-every agent**, so the right human is reached and the workspace owner is only ever the
+workspace, see CHANGELOG). This policy makes ownership **explicit, held on the root ticket, and resolved the same
+way by every agent**, so the right human is reached and the workspace owner is only ever the
 fallback.
 
 ## Scope
 
 - **In scope**: resolving the human owner of any ticket; stamping ownership at create time;
-every human handoff (gate manual-handoff, squad escalation, clarification, FYI).
+every human handoff (a gate out of rounds, a squad escalation, a clarification, an FYI) and where it is delivered.
 - **Out of scope**: *agent* assignment and wake mechanics (Policy 05 statements 5 and 6;
 the Workspace Context, "Status and wakes"); which human makes which *decision* (Policy 05 escalation
 map). This policy answers only **which human**, not what they are asked to do.
@@ -65,68 +69,103 @@ ticket's human owner.
 
 1. **Every ticket has exactly one resolvable human owner.** An agent that needs a human for
  a ticket MUST be able to name that member — resolution never ends in "unknown".
-2. **Resolution order is Owner-property-first** (the "owner pickup" order): (1) the ticket's
- own `Owner` property; else (2) the nearest ancestor's `Owner`, walking `parent_id` toward
- the root; else (3) the ROOT ticket's `creator_id` when its `creator_type` is `member`;
- else (4) the workspace owner (`multica workspace member list --output json`, role
+2. **The owner is resolved from the root ticket** (the "owner pickup" order). Walk
+ `parent_issue_id` up to the root, the ticket with no parent. The owner is (1) the root's
+ `Owner` property; else (2) the root's `creator_id` when its `creator_type` is `member`;
+ else (3) the workspace owner (`multica workspace member list --output json`, role
  `owner`). The first step that yields a member wins. This is the single order every agent
- uses; no role resolves ownership any other way.
+ uses; no role resolves ownership any other way. An `Owner` value a sub-ticket still
+ carries from before v1.5 is ignored.
 3. **The `Owner` property is authoritative when set.** Because it is the deliberate
- designation, a set `Owner` outranks the root creator — it is checked first (statement 2).
- This lets an agent-filed root name a human the automatic creator lookup could not.
-4. **Set `Owner` on every issue you create.** After creating a ticket, resolve the owner
- from its parent (statement 2) and stamp it: `multica issue property set <new-id> --name  Owner --value "<member>"`. This propagates ownership down the tree so a descendant
- resolves the human in one lookup instead of falling through to the workspace owner.
+ designation, a set `Owner` on the root outranks the root creator — it is checked first
+ (statement 2). This lets an agent-filed root name a human the automatic creator lookup
+ could not.
+4. **A person owns the root ticket only; an agent owns every sub-ticket.** `Owner` is set on
+ the root and nowhere else. A sub-ticket's owner is its assignee agent: it carries no
+ `Owner`, it is never assigned to a member, and no comment on it carries a member mention.
+ Right after creating a sub-ticket, its creator removes the subscription the platform gave
+ the owner — and the root's member creator, when that is someone else:
+ `multica issue subscriber remove <new-id> --user-id <user_id>`. A removal that fails never
+ fails the creation; the creator notes it in its report. So a person's inbox follows root
+ tickets, and the tree under a root stays agent traffic. Why: in the 30 days to 2026-12-26,
+ 115 of the owner's 151 inbox rows were on sub-tickets (see CHANGELOG).
 5. **An agent that files a ROOT ticket sets `Owner` to the human the work is for.** A root
  created by an agent (QC-consolidated defect, arch finding routed as a bug, autopilot
- escalation) has no member creator, so statement 3 cannot help a descendant — the creating
- agent MUST stamp `Owner` explicitly.
+ escalation) has no member creator, so step 2 of the order cannot help a descendant — the
+ creating agent MUST stamp `Owner` explicitly.
 6. **Never hardcode a member name or UUID for owner routing.** Resolve at runtime, every
  time, via statement 2. A pinned name/UUID in a skill, agent instruction, squad briefing,
  or autopilot is a policy violation — it silently breaks when ownership changes and it
  reintroduces the "one person owns everything" failure.
  The same rule holds for every other id an instruction could pin — agent, squad and project — resolved with `multica agent|squad|project list --output json` at run time. An agent mention link is the sharpest case: it is a wake wherever it appears, so an instruction states the recipe and never the link (Workspace Context, Status and wakes). A platform-generated squad roster is not a pin.
-7. **The workspace owner is the last resort, never the default.** Reaching step 4 means
- steps 1–3 all failed; if that happens often it signals missing `Owner` stamps upstream
- (statement 4/5), not correct routing.
-8. **Deliver a human handoff by ASSIGNMENT, not by mention.** Once the owner is resolved,
- reassign the relevant ticket to that member at `todo` (`--assignee-id <member-uuid>`); a
- member mention only notifies and enqueues no work. (Cross-references Policy 05 / the
- wake-signal contract.)
-9. **Gates resolve via statement 2 — no workspace-owner shortcut.** `spec-review-gate` and
- `pr-review-gate` manual handoffs resolve the human by the full order, not straight to the
- workspace owner.
+7. **The workspace owner is the last resort, never the default.** Reaching step 3 means
+ steps 1–2 both failed; if that happens often it signals agent-filed roots with no `Owner`
+ (statement 5), not correct routing.
+8. **A human handoff is an `## ESCALATION` comment on the root, never an assignment.** A
+ sub-ticket that needs the owner goes up the tree: its agent flips it `blocked` and reports
+ on its own ticket, ending the report with the mention of its parent's agent, and each
+ leader passes it on the same way ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 5).
+ The hand-up never lands on the root as a handoff line: the platform refuses a new
+ top-level comment from a run that a comment on that same ticket started, so the root's
+ agent must be woken on the child.
+ The root's assignee agent — a squad's leader; or, when a member or nobody holds the root,
+ the agent that owns the highest ticket under it — posts ONE top-level `## ESCALATION`
+ comment on the root, with the options and the owner's member mention (`blocker-report`).
+ That mention is the notification: it reaches the owner's inbox and starts no run. The
+ owner replies in that thread. The reply wakes that agent, which relays the decision down
+ to the ticket that waits. No agent assigns a ticket to a member to get a decision.
+ product-owner's own comments to a person — a clarification round, a spec preview, an FYI —
+ go on the root ticket too, also when the work is a sub-issue. Two things are not handoffs
+ and stay as they are: a root whose deliverable awaits a human sits `in_review`
+ ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 5), a triage finding is filed for a
+ person (statement 10), and `run-medic`'s guard issue is a root filed for the workspace
+ owner.
+9. **Gates never contact a person.** `spec-review-gate` and `pr-review-gate` pin `ESCALATED`,
+ report on their own sub-task and hand up (statement 8). `release-manager` hands a critical
+ release up the same way. The root's agent resolves the owner by statement 2 — no
+ workspace-owner shortcut. `run-medic` is the one agent outside a cycle that posts an
+ `## ESCALATION`: a stopped run may be the very chain that would have carried it
+ ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 9d).
 10. **Finding-filers file to the resolved triager.** `arch-reviewer` (and any monthly sweep)
   assigns findings to the human triager resolved at runtime — for an unattended sweep with
-  no member-created parent, that resolves to the workspace owner via step 4, but it is
-  resolved, never hardcoded.
+  no member-created parent, that resolves to the workspace owner via step 3, but it is
+  resolved, never hardcoded. A finding is a triage item for a person, not a delivery
+  sub-ticket: it keeps its member assignee and its `Owner`, also when it is filed under the
+  sweep's run issue. It is the one exception to statement 4.
 
 ## Roles & responsibilities
 
-- **product-owner** — stamps `Owner` on every child it creates (`[S#]`, `[P<num>-*]`), and
-on any root it files itself; resolves the human for clarifications/escalations via the order.
-- **Squad leaders** — stamp `Owner` on every sub-task they create from the cycle parent.
-- **spec/PR review gates** — resolve the manual-handoff human via the order (statement 9).
+- **product-owner** — sets `Owner` on any root it files itself, never on a child; removes the
+owner's subscription from every child it creates; posts the `## ESCALATION` on its roots and
+relays the owner's reply (statement 8).
+- **Squad leaders** — create sub-tasks with no `Owner` and remove the owner's subscription from
+each; on a root cycle they post the `## ESCALATION` themselves, on a phase cycle they hand up
+to product-owner.
+- **spec/PR review gates, release-manager** — hand up (statement 9); they never mention or
+assign a person.
+- **run-medic** — posts the `## ESCALATION` for a stopped run on that ticket's root.
 - **arch-reviewer / autopilots** — resolve the triager/audience at runtime (statement 10),
 never a pinned UUID.
-- **workspace owner** — the escalation valve of last resort (step 4); not the default owner.
+- **workspace owner** — the escalation valve of last resort (step 3); not the default owner.
 
 ## Definition of Done / compliance
 
 - Any open ticket resolves to a **non-null member** through the order in statement 2.
-- Every agent-created child carries an `Owner` property (spot-check:
-`multica issue property list <child-id>` returns an `Owner` value).
+- No open sub-ticket is assigned to a member, and none created after v1.5 carries `Owner` or
+keeps the owner subscribed (triage findings excepted, statement 10).
+- Every decision asked of a person is an `## ESCALATION` comment on a root ticket.
 - No skill, agent, squad, or autopilot contains a hardcoded member name/UUID for owner
 routing (`grep` for the workspace owner's UUID returns only the Policy 09 identity header,
 historical audit notes, and the blog domain).
 
 ## Enforcement
 
-- **At every human handoff** — the gate/leader resolving the human applies statement 2; a
-handoff that jumped to the workspace owner while an `Owner` property or member creator
-existed is a defect.
-- **At create time** — a created child missing its `Owner` stamp is a defect in the creating
-agent's run.
+- **At every human handoff** — the root's agent resolving the human applies statement 2; an
+escalation that jumped to the workspace owner while the root had an `Owner` or a member
+creator is a defect, and so is a decision asked on a sub-ticket.
+- **At create time** — an agent-filed root with no `Owner` is a defect in the creating agent's
+run. So is a sub-ticket created with an `Owner`, a member assignee or a member mention, or left
+with the owner subscribed.
 - **Monthly architecture-review sweep** and code review catch hardcoded UUIDs reintroduced
 into skills/agents.
 
@@ -144,6 +183,6 @@ assignee is a policy amendment, not a local exception.
 
 - [Policy 05 — SDLC Delivery Lifecycle](05-sdlc-delivery-lifecycle.md) — escalation map, wake/status discipline.
 - [Policy 09 — Agent Roles & Responsibilities](09-agent-roles-and-responsibilities.md) — workspace-identity header, triager routing.
-- The Workspace Context, **Tickets** ("Set the `Owner` property on every issue you create" and the resolution order) — the implementing contract every agent run carries.
+- The Workspace Context, **Tickets** ("The human owner lives on the root ticket" and the resolution order) and **Status and wakes** ("A person is asked on the root ticket only") — the implementing contract every agent run carries.
 - Incident: an owner-pickup incident in a sibling workspace (see CHANGELOG) — gate resolved to workspace owner because the 2-step order skipped the `Owner` property; the fix that motivated this policy.
 

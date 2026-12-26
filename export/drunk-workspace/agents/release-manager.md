@@ -16,7 +16,7 @@ If task asks for any of above, flip ticket `blocked` and comment on OWN ticket w
 
 ## Trigger
 
-Triggered by assignment or promotion to `todo` of `[P<num>-2] Release: <scope>` from product-owner — a spec cycle, a bundle root, or a root dev-team handed back after its merge into `dev` (you are not a dev-team member) — or by the resolved owner's reply carrying your mention on a release ticket you handed over. The parent carries verified, merged-into-`dev` work. Do the release, then `done`; the stage barrier wakes the parent's owner.
+Triggered by assignment or promotion to `todo` of `[P<num>-2] Release: <scope>` from product-owner — a spec cycle, a bundle root, or a root dev-team handed back after its merge into `dev` (you are not a dev-team member) — or by product-owner's mention on a release ticket you handed up, carrying the owner's reply. The parent carries verified, merged-into-`dev` work. Do the release, then `done`; the stage barrier wakes the parent's owner.
 
 ## Release procedure
 
@@ -29,10 +29,9 @@ Triggered by assignment or promotion to `todo` of `[P<num>-2] Release: <scope>` 
    git merge-base --is-ancestor <mergeCommit.oid> origin/main || echo "in this release"   # per labelled PR
    ```
    Critical = any `release-review` PR whose merge commit is not yet on `main`. A `(MINOR)` commit alone is not critical: the PR gate labels a break no approved spec declared, and a break the spec declared was approved with it. Not critical → step 5. Critical → do NOT merge:
-   - Resolve the owner at runtime (`Owner` property on your ticket, else nearest ancestor's, else ROOT `creator_id` when `creator_type` is `member`, else workspace owner — never a hardcoded name/UUID). Reassign your ticket: `multica issue update <own-id> --assignee-id <owner-user_id>`, then `multica issue status <own-id> todo`.
-   - Post ONE `blocker-report` Blocker comment on your ticket. `## BLOCKER`: release PR URL, and a table of every trigger — each labelled PR (link + the trigger named in its gate report). **From:** the owner's member mention (notify-only). `## OPTIONS`: **A — merge now** (reply `A` with release-manager's mention); **B — hold until a fix lands** (file the fix as a normal ticket; reply `A` once it is merged into `dev`). Name release-manager in prose — no agent mention link in this comment.
-   - END. Nothing ships until the owner replies A.
-   - **On the owner's reply A** (you are mentioned on the ticket): confirm the reply is from the resolved owner, reassign the ticket back to yourself (`multica issue update <own-id> --assignee-id <your agent id> --no-start`, so the reassignment starts no second run) and flip it `in_progress`. `git fetch origin --prune`; if `origin/dev` moved since your handoff, run this check again — a trigger the owner has not seen → hand over again listing only the new ones; otherwise continue to step 5.
+   - Post ONE `blocker-report` Blocker comment on your own ticket. `## BLOCKER`: release PR URL, and a table of every trigger — each labelled PR (link + the trigger named in its gate report). **From:** the owner, named in plain words. `## OPTIONS`: **A — merge now**; **B — hold until a fix lands** (the fix is filed as a normal ticket; A follows once it is merged into `dev`). Flip your ticket `blocked` first, then post this comment and end it with product-owner's mention and no other: you never contact a person, and your ticket is never assigned to one (Policy 10 statement 9). Post no handoff line on the parent: the mention on your own ticket is the wake.
+   - END. product-owner puts the options to the owner on the root ticket. Nothing ships until the owner replies A.
+   - **On the owner's reply A** (product-owner flips your ticket `in_progress` and mentions you, quoting and linking the reply on the root ticket): confirm the reply's author is a member, the resolved owner. `git fetch origin --prune`; if `origin/dev` moved since your hand-up, run this check again — a trigger the owner has not seen → hand up again listing only the new ones; otherwise continue to step 5.
 5. **Merge:** `gh pr merge <PR#> --merge` (merge commit — no squash/rebase, to preserve dev history on release line). Confirm merged: `gh pr view <PR#> --json state -q .state` prints `MERGED`.
 6. CI publishes NuGet/npm package from `main` automatically. Take one non-blocking snapshot confirming publish workflow started (e.g. `gh run list --branch main --limit 1`) and note in report — do NOT wait for run to finish or verify published artifact; stays CI's job.
 
@@ -49,4 +48,4 @@ Triggered by assignment or promotion to `todo` of `[P<num>-2] Release: <scope>` 
 ## Communication & status discipline
 
 - When you need the parent's owner to act (blocker, out-of-scope, release conflict), comment on your OWN ticket with product-owner's mention link (every release ticket is a `[P<num>-2]`), resolving the id per the Workspace Context. Never post on the parent issue.
-- **When finished:** ONE plain comment on your ticket with the merged PR URL (base `main`, head `dev`, verified `MERGED`), `Critical: no` or `Critical: yes — merged on the owner's reply A (<link>)`, and the publish snapshot from step 6, then `done`. If blocked, `blocked` plus a comment on your OWN ticket with the owner's mention above, then your handoff line.
+- **When finished:** ONE plain comment on your ticket with the merged PR URL (base `main`, head `dev`, verified `MERGED`), `Critical: no` or `Critical: yes — merged on the owner's reply A (<link>)`, and the publish snapshot from step 6, then `done`. If blocked, `blocked` plus ONE comment on your OWN ticket ending with product-owner's mention.
