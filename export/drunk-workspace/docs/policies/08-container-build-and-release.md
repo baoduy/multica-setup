@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-08 |
-| **Version** | 1.5 |
+| **Version** | 1.7 |
 | **Status** | Active |
 | **Owner** | devops (build/publish automation) · release-manager (the `dev`→`main` release) |
 | **Applies to** | Every drunk repo that publishes a NuGet/npm package, a container image, or a Helm chart |
@@ -69,17 +69,22 @@ covers everything CI does to produce a published artifact.
    line). No other agent ever targets or merges into `main`.
 2a. **A critical release waits for the owner; every other release merges on its own.** Before
    merging, release-manager checks the commits the release PR ships (`origin/main..origin/dev`).
-   The release is **critical** when it carries (1) a breaking change — a `(MINOR)` marker in any
-   commit subject or body — or (2) any PR the PR gate labelled `release-review`: a
+   The release is **critical** when it carries any PR the PR gate labelled `release-review`: a
    security-sensitive change (authentication or authorization, cryptography, secret handling), a
    build or publish supply-chain change (`.github/workflows/**`, a new package source, a lockfile
-   source line), commits a pr-reviewer run pushed, or a PR the owner asked to review personally
-   ([Policy 04](04-code-and-spec-review.md) statement 11c). A critical release is not merged:
-   release-manager reassigns its release ticket to the resolved owner
-   ([Policy 10](10-ticket-ownership-and-owner-pickup.md)) at `todo` with a `## BLOCKER` +
-   `## OPTIONS` comment listing every trigger with its commit or PR link — **A** merge now,
-   **B** hold until a fix lands — and merges only when the owner replies A with
-   release-manager's mention, re-checking first if `dev` moved since the handoff. Large diffs,
+   source line), commits a pr-reviewer run pushed, a PR the owner asked to review personally, or a
+   breaking change no approved spec declared ([Policy 04](04-code-and-spec-review.md) statement 11c).
+   A breaking change the approved spec declared — its §3b Public surface line says `breaking`
+   ([Policy 06](06-requirements-and-spec.md) statement 5b) — still carries `(MINOR)` (statement 12)
+   and is not critical: the owner took that decision with the spec, and is not asked again at the
+   release. A critical release is not merged:
+   release-manager posts a `## BLOCKER` + `## OPTIONS` report on its release ticket listing
+   every trigger with its PR link — **A** merge now, **B** hold until a fix lands — parks the
+   ticket `blocked` and hands up. product-owner puts those options to the resolved owner as an
+   `## ESCALATION` comment on the root ticket
+   ([Policy 10](10-ticket-ownership-and-owner-pickup.md) statement 8); the release ticket is never
+   assigned to a person. release-manager merges only when product-owner re-arms it with the
+   owner's reply A, re-checking first if `dev` moved since the hand-up. Large diffs,
    unknown coverage and CI exceptions do not make a release critical.
 3. **`devops` owns CI and Helm charts, never app code, and never `main`.** `devops` writes and
    maintains pipeline configs (GitHub Actions), build/test workflows, the package-publish
@@ -164,7 +169,7 @@ covers everything CI does to produce a published artifact.
   that runs off `main`, and the Helm charts in every factory repo; opens PRs to `dev` only, never merges them, never touches app code,
   never touches `main`.
 - **release-manager** — the sole owner of the `dev`→`main` PR for library, image and chart repos;
-  three acts only (open the PR, check whether it is critical from commit subjects and PR labels,
+  three acts only (open the PR, check whether it is critical from PR labels,
   merge it — a critical one on the owner's reply); never runs tests/builds, never triggers or
   verifies the publish beyond one snapshot.
 - **pr-reviewer** — scores every PR touching a `Dockerfile`, build workflow, or chart template

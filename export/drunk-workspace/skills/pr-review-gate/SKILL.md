@@ -105,7 +105,7 @@ Apply `references/scoring-rubric.md`: category scores → weighted average → h
 | --- | --- | --- |
 | **APPROVED** | score ≥ 8.5 AND zero `blocking` findings (the merge conditions below hold). A `design/<key>` PR never merges here: take the Design PR owner review in `references/multica-flow.md` instead | PR: `release-review` label when a trigger applies + report comment + best-effort approve vote + `gh pr merge --merge`, verify state MERGED. Multica: score report (stating MERGED) + `done`. If the merge fails: MERGE_FAILED to dev-leader (`references/multica-flow.md`), never to the owner. |
 | **REWORK** | score < 8.5, or any `blocking` finding, AND `Gate round` < 3 | PR: report comment + `gh pr review --request-changes` (comment-only if self-authored). Multica: NO fix ticket, nothing posted on any other member's ticket — ONE consolidated findings comment on your OWN sub-task, grouped per implementer and per Build sub-task whose §3 owns the file (that Build's developer for code/test/coverage/changelog; on a `[P<num>-1c]` the PR's author), no mention; own sub-task `blocked`, `Gate round` +1, then your handoff line on the parent (it wakes dev-leader; on a `[P<num>-1c]` it carries product-owner's mention). The leader routes to the implementers and re-arms you (`in_progress` + your mention) when they are done → re-review in full, once. |
-| **ESCALATED** | score < 8.5 or any `blocking` finding remains, AND `Gate round` = 3 — including the re-review after a round the owner granted with option B | No fourth round of your own. Owner handoff with `## BLOCKER` + `## OPTIONS` (A merge as-is · B one more round · C park · D close) and the per-round history; the pipeline waits on the owner's reply (`references/multica-flow.md`). |
+| **ESCALATED** | score < 8.5 or any `blocking` finding remains, AND `Gate round` = 3 — including the re-review after a round the owner granted with option B | No fourth round of your own. Hand-up: `## BLOCKER` + `## OPTIONS` (A merge as-is · B one more round · C park · D close) and the per-round history on your own sub-task, `blocked`, ending with your leader's mention. The root's agent asks the owner on the root ticket, and the pipeline waits on the reply (`references/multica-flow.md`). You never mention a member or assign your sub-task to one. |
 
 **Every re-review ends in a verdict from this table.** The round cap limits how many REWORK verdicts you may issue, never whether you may re-review: a fix that comes back after round 3 is scored and ends APPROVED (merge) or ESCALATED. "Provisional score, gate stays blocked, no verdict" is not an outcome — a run that ends without a row from this table has stalled the cycle. When findings went to two implementers and only one has reported, end the run with no comment and no status change; the other's mention will wake you.
 
@@ -128,7 +128,7 @@ A PR merges when the score is ≥ 8.5 with zero `blocking` findings. The caps al
 
 ## Release-review label
 
-Before merging, check the four triggers. When any applies, add the label and name the trigger(s) in the report and the score announcement; the owner then reviews the `dev`→`main` release that ships this PR (Policy 08 statement 2a).
+Before merging, check the five triggers. When any applies, add the label and name the trigger(s) in the report and the score announcement; the owner then reviews the `dev`→`main` release that ships this PR (Policy 08 statement 2a).
 
 | Trigger | Applies when the PR |
 |---|---|
@@ -136,8 +136,9 @@ Before merging, check the four triggers. When any applies, add the label and nam
 | supply chain | changes `.github/workflows/**`, adds a package source (`NuGet.config`, `.npmrc`, a registry URL), or changes a lockfile's source/registry lines (plain version bumps do not count) |
 | gate-authored commits | holds a commit a pr-reviewer run pushed (your own run history on the cycle shows it) |
 | owner review requested | its cycle ticket, phase ticket or root asks for the owner to review the PR personally |
+| unapproved break | holds a `(MINOR)` commit for a break that no approved spec declares: the spec on the phase ticket has no §3b Public surface line calling that change `breaking`, or the ticket has no spec (a bug fix, a CI/CD, docs or design PR) |
 
-Commands are in `references/github.md`. A PR with no trigger gets no label. A breaking change needs no label: its `(MINOR)` commit marks the release by itself.
+Commands are in `references/github.md`. A PR with no trigger gets no label. A break the approved spec's §3b declares `breaking` gets no label: the owner approved it with the spec, and its release is not held (Policy 08 statement 2a).
 
 ## Config (`.pr-review.json` at repo root, optional; read from `dev` on GitHub, never the PR head)
 

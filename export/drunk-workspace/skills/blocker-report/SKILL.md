@@ -1,11 +1,11 @@
 ---
 name: blocker-report
-description: Defines the fixed completion-report and blocker-report comment shapes every agent posts. Use when an agent finishes work, hits a blocker, or writes a status comment on a sub-task.
+description: Defines the fixed completion-report, blocker-report and owner-escalation comment shapes every agent posts. Use when an agent finishes work, hits a blocker, escalates a decision to the owner on the root ticket, or writes a status comment on a sub-task.
 ---
 
 # Reports — completion and blocker
 
-Every report an agent posts uses one of the two shapes below. The shape is fixed; only the EVIDENCE table grows with the work. Humans scan headings and tables, so the headings are literal and the prose is short.
+Every report an agent posts uses one of the shapes below. The shape is fixed; only the EVIDENCE table grows with the work. Humans scan headings and tables, so the headings are literal and the prose is short.
 
 **Writing rules for both shapes:** one idea per sentence, under 20 words, everyday words, no metaphors. One line per table cell. Commands and error text go in code blocks, never inside a sentence. Numbers as digits. Lead with the result.
 
@@ -68,7 +68,7 @@ Rules:
 
 ## Blocker report — work cannot proceed
 
-Whenever you flip an issue to `blocked`, escalate, or hand back a stuck cycle, the comment opens with these sections, in this order, before anything else. One exception: a clarification round or spec preview that leaves your ticket `blocked` (`multica-brainstorming`) keeps its own shape — its numbered questions are the blocker.
+Whenever you flip an issue to `blocked`, escalate, or hand back a stuck cycle, the report on that ticket opens with these sections, in this order, before anything else. What the owner reads on the root ticket is the Escalation shape further down. One exception: a clarification round or spec preview that leaves your ticket `blocked` (`multica-brainstorming`) keeps its own shape — its numbered questions are the blocker.
 
 ```markdown
 ## BLOCKER
@@ -103,8 +103,39 @@ Rules:
 - 2 or 3 options. Exactly one `✅ Recommended`, first. Each option is decidable from its line alone. Include "park it" or "ship without" whenever it is a real choice. Options are things YOU can do once approved, unless the blocker is access, credentials or a business decision.
 - `## QUESTIONS` only when a real question remains beyond choosing an option. Delete the section otherwise.
 - Under 25 lines. Evidence, logs and links go below the three sections.
-- The report is additive, not the delivery: an agent hop still needs `blocked` plus the handoff line on the parent (Workspace Context); a human hop still needs the ticket reassigned to the human at `todo`, asked to reply with the next agent's mention.
+- The report is additive, not the delivery: an agent hop still needs `blocked` plus the handoff line on the parent (Workspace Context). A human hop goes up by a mention of your parent's agent at the end of this report, on your own ticket and with no handoff line on the parent (Workspace Context), until the root's agent posts the `## ESCALATION` below. A `## BLOCKER` on a sub-ticket never carries a member mention, and no ticket is assigned to a person: there **From:** names who must act in plain words.
 - When it clears, reply in the same thread with what unblocked it, one line.
+
+## Escalation — a decision for the owner, on the root ticket
+
+The owner is asked on the ROOT ticket only (Workspace Context, Policy 10 statement 8). The root's assignee agent posts this, from the report on the ticket that waits: ONE top-level comment on the root, with no `--parent`. `run-medic` posts its own for a stopped run, as a reply under the root agent's newest thread.
+
+```markdown
+## ESCALATION
+
+**Ticket:** <KEY> · <title of the ticket that waits>
+**Needs:** <one sentence: the decision or action only the owner can give>
+**Because:** <one sentence>
+**Details:** <KEY> — <its `## BLOCKER`, verdict or PR link>
+**For:** [@<owner name>](mention://member/<owner user_id>)
+
+## OPTIONS
+
+**A ✅ Recommended — <action>.** <effect and risk, one line>
+**B — <action>.** <effect and risk, one line>
+**C — park.** <what waits>
+
+Reply in this thread with the letter.
+```
+
+Rules:
+
+- This comment carries the owner's member mention and no agent mention. The waiting ticket's own report carries no member mention.
+- The options are the waiting ticket's own, with the same letters, so the reply maps back with no translation.
+- Under 20 lines. Findings, logs and round histories stay on the waiting ticket; **Details** points at them.
+- Flip the root `blocked` when nothing under it can move without the answer. Flip it back to `in_progress` when the reply wakes you.
+- The reply wakes you. No letter, or one you cannot map: ask ONE question in the same thread. Otherwise relay it, unless your role skill gives that option another action: flip the waiting ticket `in_progress --no-start`, then ONE comment there with its assignee's mention, quoting and linking the reply. Then answer in the escalation thread with one line that says what you did.
+- The server rejects a top-level comment from a run that a comment on the root itself started. There, post the escalation as your reply under that comment and end it with `Add <your name>'s mention to your reply.` as plain text.
 
 ## Root-cause report (product-owner, Workflow A)
 

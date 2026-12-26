@@ -1,6 +1,6 @@
 ---
 name: multica-brainstorming
-description: "You MUST use this before specifying or designing any feature, enhancement or behaviour change, and whenever an ask is underspecified (missing who, why, success or the binding constraint) before you plan, write or file anything. Runs the requester dialogue on the Multica ticket - a hypothesis with a confidence number, numbered questions with your best guesses, approaches, then a confirmed intent or a spec preview the requester approves in writing - then hands off through the SDLC flow."
+description: "You MUST use this before specifying or designing any feature, enhancement or behaviour change, and whenever an ask is underspecified (missing who, why, success or the binding constraint) before you plan, write or file anything. Runs the requester dialogue on the Multica ticket, or in chat when no ticket exists - a hypothesis with a confidence number, numbered questions with your best guesses, approaches, then a confirmed intent or a spec preview the requester approves in writing - then hands off through the SDLC flow."
 ---
 
 # Brainstorming Ideas Into Designs (Multica)
@@ -9,12 +9,14 @@ Turn an idea into an agreed design through dialogue with the requester, record i
 
 What people ask for and what they actually want are different things. The cheapest moment to find that gap is before any spec, post or code exists: once building starts, the misfit gets rationalized into "good enough".
 
-**When to skip:** an unambiguous, self-contained ask; a pure information request; a mechanical operation. **Needs a live requester:** the ticket thread is the requester, and each wake is one turn. Never run the dialogue in an autopilot or scheduled run — flag the underspecified ask as a blocker instead of guessing.
+**When to skip:** an unambiguous, self-contained ask; a pure information request; a mechanical operation. **Needs a live requester:** the ticket thread is the requester, and each wake is one turn. With no ticket yet, the chat is the requester (**In chat**, below). Never run the dialogue in an autopilot or scheduled run — flag the underspecified ask as a blocker instead of guessing.
 
 <HARD-GATE>
 Write no spec, design or code, scaffold nothing, and take no implementation action until the requester has approved the spec preview (step 4) in writing. This applies to EVERY change regardless of perceived simplicity.
 
 A reply approves only the stage actually presented. Answers to a round, or a pick between options, do not approve a preview that has not been posted yet.
+
+A preview the requester approved in chat is approved (**In chat**, below). Never post it again on the ticket.
 </HARD-GATE>
 
 ## Precedence
@@ -67,7 +69,7 @@ The ticket is context, not just the code:
 
 Ask ONLY what research cannot answer: business rules, scope, priorities, trade-off preferences.
 
-Each round is ONE comment, mentioning the requester — `mention://member/<id>` for a human, `mention://agent/<id>` for an agent creator (`creator_type`/`creator_id` from `multica issue get`):
+Each round is ONE comment, mentioning the requester — `mention://member/<id>` for a human, `mention://agent/<id>` for an agent creator (`creator_type`/`creator_id` from `multica issue get`). On a ticket product-owner created itself (a root from chat, a bundle root, a bundle sub-issue) the creator is product-owner, so the requester is the root ticket's `Owner` property:
 
 - **My read:** your one-line hypothesis of what the requester wants, with an honest 0–100% confidence. Below ~70%, add on the same line what is still missing (who it is for, why now, what success looks like, the binding constraint). Keep what the requester said apart from what you assumed.
 - **Numbered questions**, each with **Guess:** and the evidence behind it. Ask only questions that do not depend on each other's answers; a dependent question waits for the next round.
@@ -77,7 +79,7 @@ A guess on every question, because reacting to a wrong guess is faster than writ
 
 **Listen for "want vs. should want".** Answers that sound like best practice without specifics — "scalable", "clean architecture", "the standard approach", "we're supposed to…" — hide the real ask. Ask in the next round: *"If you didn't have to justify this to anyone, what would you actually want?"*
 
-**Post every round top-level.** `multica issue comment add <id> --content-file <path>` with no `--parent`, even when the run's reply instructions give one. The requester's reply wakes the agent that wrote the comment it answers. Under another agent's comment (a gate's handoff line, a member's line) that agent is woken and you are not. The same holds for the preview (step 4) and for every reminder.
+**Post every round top-level, on the root ticket.** `multica issue comment add <id> --content-file <path>` with no `--parent`. product-owner on a sub-issue it runs posts the round on the ROOT ticket and opens it with the sub-issue's key and title: a person is asked on the root only (Policy 10 statement 8), and their reply in that thread wakes it. Any other agent whose ticket is a sub-ticket asks no person: it hands the question up (Workspace Context). The server rejects a top-level comment from a run that a comment on that same ticket started: there, post the round as your reply and end it with `Add <your name>'s mention to your reply.` as plain text. The requester's reply wakes the agent that wrote the comment it answers. Under another agent's comment (a gate's handoff line, a member's line) that agent is woken and you are not. The same holds for the preview (step 4) and for every reminder.
 
 Then **STOP and wait**, ticket `blocked`. The round comment is the blocker; post no separate `## BLOCKER`. The requester's reply wakes you; flip the ticket `in_progress` before you work on it. Repeat until zero open questions remain.
 
@@ -147,7 +149,7 @@ The Multica issue is the durable home of the design.
 - Write the file **inside your working directory** (e.g. `./spec.md`), then `multica issue update <id> --description-file ./spec.md`. Delete the file afterwards. Treat a failed write as fatal — never let a stale file from another run leak in.
 - Diagrams, screenshots, renders: `multica attachment upload <path>`. That command is the only thing that actually delivers a file to a reader.
 - **Never make a local path the deliverable** — no `docs/…/design.md` as the record, no git commit, no absolute path or `file://` link in a comment. A runtime path is dead to every reader but you. Reference code locations as inline code (`path/to/file.cs:42`), never as a link.
-- **No ticket yet?** Run the dialogue in the conversation and ASK whether to create an issue for it. Never auto-create one, and never assign it to yourself — except product-owner's bundle root and its sub-issues (Policy 05 statement 1c), which no stage would wake otherwise.
+- **No ticket yet?** Run the dialogue in the conversation (**In chat**, below). product-owner creates the ticket on the requester's go-ahead and assigns it to itself: the root of a spec approved in chat (Policy 06 statement 1a), or a bundle root and its sub-issues (Policy 05 statement 1c), which no stage would wake otherwise. Every other role ASKS whether to create an issue, never auto-creates one, and never assigns it to itself.
 
 ## 6. Self-review what you recorded
 
@@ -166,6 +168,21 @@ The approved design is input to the delivery pipeline, never a licence to implem
 - **product-owner** — the design becomes the main-ticket spec. Feature or enhancement → spec-review gate, then Workflow C once APPROVED. CI/CD or a Helm chart → Workflow D, straight to `devops`, no spec gate. A new service → Workflow F: the settled brief goes to `service-architect` as `[P<num>-1] Design`, no spec gate. You stay read-only on code throughout.
 - **blog-writer and docs-writer** — the confirmed intent (step 2a) is the brief for your post or docs PR; carry on with your own procedure.
 - **`claude_ultra` and Mika** — you never spec or implement. Stop at the confirmed intent (step 2a), write it into the ticket you file, and route per your own routing rules: product work to `product-owner` (a new service's design included), CI/CD and Helm charts to `devops`, docs to `docs-writer`.
+
+## In chat (no ticket yet)
+
+The conversation is the dialogue. Steps 1–4 run in it, with the same content and in the same order. What changes:
+
+- **A round is one chat message.** Replies are fast, so ask a few questions at a time, the most important first, each numbered and with its **Guess:**. Play back what you understood before you go on.
+- **Finish every question in the chat.** Walk the whole **Cover these before the preview** list and pass the stop test (step 2) before the preview. A question left for the ticket costs the requester a second trip.
+- **Show the preview in the chat** (step 4). End it with: "Reply `approved` and I create the ticket, or name the lines to change."
+- **The go-ahead is the approval.** A written reply that clearly says to go ahead (`approved`, `ok`, `yes, create it`) approves the preview as shown. A reply that changes or adds a line starts a new round: show the changed preview and ask again. A go-ahead before any preview approves nothing: answer with ONE message that holds the questions still open, your guess on each, and the preview built on those guesses. List each such guess under Decisions as `guess — <answer>`, so the next go-ahead covers it.
+- **Record decisions, never the conversation.** The ticket gets the key decisions as Decisions lines (`<date> · <who> · <decision>`): each answer that settled a rule, a scope line, a contract value or a trade-off. Never paste or summarise the chat on a ticket.
+
+Then, by role:
+
+- **product-owner** — on the go-ahead, create the ticket with the finished spec and open the spec gate in the same run. Ask for no approval on the ticket (Policy 06 statement 1a). Procedure: `sdlc-flow-po-orchestration` `references/chat-spec.md`.
+- **Every other role** — confirm the intent in the chat (step 2a), then follow your own routing rules. A ticket you file carries the confirmed intent lines, never the chat.
 
 Mention only the requester in a dialogue comment. Never mention another agent there: every agent mention link enqueues a run, even a quoted one.
 

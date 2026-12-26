@@ -68,7 +68,7 @@ assigned to decides which briefing the leader follows.
 | **docs-writer** | Library and API docs, only when a human asks (Workflow E) | product-owner, or a requester assigns it directly |
 | **service-architect** | Design of a new service before its first code (Workflow F) | product-owner only |
 | **arch-reviewer** | Monthly architecture sweep; files findings, opens test/config-only enforcement PRs | Autopilot |
-| **run-medic** | Hourly hand-off of stopped runs to the ticket's human owner; never re-wakes | Autopilot |
+| **run-medic** | Hourly escalation of stopped runs to the human owner, on the root ticket; never re-wakes | Autopilot |
 | **issue-janitor** | Weekly status propagation and cleanup of cancelled issues | Autopilot |
 | **setup-steward** | Weekly retro of this setup; fixes land on `dev` of this repo | Autopilot (see [improvement loop](drunk-setup-improvement-loop.md)) |
 | **claude_ultra** | Platform assistant; never routed factory work | Human |
@@ -87,9 +87,11 @@ These come from the Workspace Context and Policy 09:
   members push their commits onto it by refspec. devops, docs-writer,
   service-architect and blog-writer are not squad members, so each cuts its
   own `chore/`, `docs/`, `design/<key>` or `blog/<slug>` branch.
-- **Humans act through assignment.** A mention of a human only renders a
-  link. To make a human act, reassign the ticket to them at `todo` with a
-  `## BLOCKER` comment.
+- **A person owns the root ticket only, and is asked there only** (Policy 10).
+  A sub-ticket is owned by its agent: no `Owner`, no member assignee, no
+  member mention. A decision for the owner goes up the tree, and the root's
+  agent posts one `## ESCALATION` comment on the root with the owner's
+  mention. The owner replies in that thread.
 - **Ticket keys.** Roots carry a type prefix (`[Feature]`, `[Bug]`, `[CICD]`,
   …). Children are `[S<num>]` spec review, `[P<num>-n]` product phases and
   `[D<num>-n]` dev-team stages, where `<num>` is the parent's key number.
@@ -102,7 +104,9 @@ These come from the Workspace Context and Policy 09:
 
 Interactive diagram: `.archify/workflow-feature-delivery/feature-delivery.html`.
 
-1. **Intake.** A human states a goal, through Mika or directly. product-owner
+1. **Intake.** A human states a goal, through Mika, directly on a ticket, or in
+   chat with product-owner (it then creates the root with the approved spec,
+   Policy 06 statement 1a). product-owner
    classifies the ticket (Workflows A–F), moves it to the project that owns
    the repo, labels and prefixes it.
 2. **Clarify and spec.** product-owner asks numbered questions until none

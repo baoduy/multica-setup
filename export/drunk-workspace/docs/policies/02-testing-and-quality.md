@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-02 |
-| **Version** | 1.18 |
+| **Version** | 1.19 |
 | **Status** | Active |
 | **Owner** | dev-backend, dev-frontend |
 | **Applies to** | Every code or behaviour change in a drunk repo, across every stack |
@@ -163,8 +163,9 @@ statements but follows the runner and structure conventions below.
    of a published package, and a bug fix's reproduction test (statement 1b,
    [Policy 07](07-bug-and-defect-management.md)). Only the ticket's human owner, resolved by
    [Policy 10](10-ticket-ownership-and-owner-pickup.md) statement 2, grants the waiver, in a
-   reply of their own in the ticket thread, to a question or request that names the
-   surface. A requester who is not the owner, product-owner's guess and any agent cannot grant it. product-owner records the reply
+   reply of their own in the ticket thread — the root ticket's, when the spec's ticket is a
+   sub-issue ([Policy 10](10-ticket-ownership-and-owner-pickup.md) statement 8) — to a question or
+   request that names the surface. A requester who is not the owner, product-owner's guess and any agent cannot grant it. product-owner records the reply
    in §4 as `<date> · <owner> · Test waiver: <surface> — <reason>`
    ([Policy 06](06-requirements-and-spec.md) statement 10); it holds for that cycle only. A
    waived surface is built with `Mode: build-waived`, even when the coverage config also

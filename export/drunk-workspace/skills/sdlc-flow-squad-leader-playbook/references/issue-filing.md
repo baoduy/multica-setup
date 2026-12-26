@@ -10,7 +10,7 @@ Only when pr-reviewer's terminal report carries an `## OUT-OF-SCOPE DEFECT (file
 
 1. **Consolidate.** Search open tickets first; fold the finding into any ticket sharing the root cause. Two members' findings in one round, or several rounds on one root cause, become ONE issue.
 2. **Create it** in `bug-report` shape (Scope · Root cause · Suggested owner), titled by the root cause, no parent, no labels, `--description-file`, in the domain project of the repo it concerns.
-3. **Assign it to product-owner at `todo`** and set `Owner` to the human resolved from the cycle parent. product-owner runs Workflow A on it: research, calibrated confidence, auto-delegate at ≥90% with an FYI to the owner, or hold for the owner's confirmation below that. That gate is the human touch point; you do not add another.
+3. **Assign it to product-owner at `todo`** and set `Owner` to the human resolved from the cycle's root (Workspace Context, **Tickets**). product-owner runs Workflow A on it: research, calibrated confidence, auto-delegate at ≥90% with an FYI to the owner, or hold for the owner's confirmation below that. That gate is the human touch point; you do not add another.
 4. **Say what it is** in the body: a defect report triaged on its own merits, not an order inheriting this cycle's priority.
 5. Note the ticket key in your cycle's completion report under LEFT OPEN.
 

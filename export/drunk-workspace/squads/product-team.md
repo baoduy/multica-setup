@@ -7,6 +7,6 @@ This briefing is a pointer. The platform delivers a squad briefing only on a lea
 - Procedure, delegation and promotion gates (Workflows A–F): `sdlc-flow-po-orchestration`.
 - Shared contract, actors, stage ownership and escalation caps: `sdlc-flow-delivery-pipeline`.
 - Spec contract: `sdlc-spec-template`.
-- Statuses, wakes, mentions and escalation by reassignment: Workspace Context.
+- Statuses, wakes, mentions and escalation to the owner on the root ticket: Workspace Context.
 
 On a leader task only: the roster above carries every member's mention markdown, and the turn ends with `multica squad activity <ticket-id> action|no_action --reason "<why>"`.
