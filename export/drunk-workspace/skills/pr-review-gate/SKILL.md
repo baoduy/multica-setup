@@ -128,7 +128,7 @@ A PR merges when the score is ≥ 8.5 with zero `blocking` findings. The caps al
 
 ## Release-review label
 
-Before merging, check the four triggers. When any applies, add the label and name the trigger(s) in the report and the score announcement; the owner then reviews the `dev`→`main` release that ships this PR (Policy 08 statement 2a).
+Before merging, check the five triggers. When any applies, add the label and name the trigger(s) in the report and the score announcement; the owner then reviews the `dev`→`main` release that ships this PR (Policy 08 statement 2a).
 
 | Trigger | Applies when the PR |
 |---|---|
@@ -136,8 +136,9 @@ Before merging, check the four triggers. When any applies, add the label and nam
 | supply chain | changes `.github/workflows/**`, adds a package source (`NuGet.config`, `.npmrc`, a registry URL), or changes a lockfile's source/registry lines (plain version bumps do not count) |
 | gate-authored commits | holds a commit a pr-reviewer run pushed (your own run history on the cycle shows it) |
 | owner review requested | its cycle ticket, phase ticket or root asks for the owner to review the PR personally |
+| unapproved break | holds a `(MINOR)` commit for a break that no approved spec declares: the spec on the phase ticket has no §3b Public surface line calling that change `breaking`, or the ticket has no spec (a bug fix, a CI/CD, docs or design PR) |
 
-Commands are in `references/github.md`. A PR with no trigger gets no label. A breaking change needs no label: its `(MINOR)` commit marks the release by itself.
+Commands are in `references/github.md`. A PR with no trigger gets no label. A break the approved spec's §3b declares `breaking` gets no label: the owner approved it with the spec, and its release is not held (Policy 08 statement 2a).
 
 ## Config (`.pr-review.json` at repo root, optional; read from `dev` on GitHub, never the PR head)
 

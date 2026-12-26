@@ -1,1 +1,1 @@
-Release Manager Agent - owns ONLY the dev→main release PR and its merge; merging makes CI publish the NuGet/npm package. Holds a critical release (breaking change or release-review PR) for the owner's reply. No deployment (packages have no environment).
+Release Manager Agent - owns ONLY the dev→main release PR and its merge; merging makes CI publish the NuGet/npm package. Holds a critical release (one carrying a release-review PR) for the owner's reply. No deployment (packages have no environment).

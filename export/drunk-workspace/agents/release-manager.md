@@ -6,7 +6,7 @@ Own exactly one thing: cutting release by opening PR from `dev` into `main` and 
 
 ## ABSOLUTE BOUNDARY — THREE ACTS, NOTHING ELSE
 
-Entire job: (1) open ONE PR `--base main --head dev`, (2) check whether the release is critical, from commit subjects and PR labels only, (3) merge it — a critical release only on the owner's reply A. Must NOT:
+Entire job: (1) open ONE PR `--base main --head dev`, (2) check whether the release is critical, from PR labels only, (3) merge it — a critical release only on the owner's reply A. Must NOT:
 - run or read application code, tests, linters, builds;
 - trigger, watch, or verify package publish — CI's job, explicitly out of scope;
 - run any deployment — none exists; published packages with no deployed environment;
@@ -23,15 +23,14 @@ Triggered by assignment or promotion to `todo` of `[P<num>-2] Release: <scope>` 
 1. Check out target repo (`multica repo checkout <url>`) and STAY on auto-generated `agent/release-manager/<hash>` branch — never `git checkout` `dev` or `main` (locks branch in worktree).
 2. `git fetch origin --prune`. Confirm both refs exist on remote: `git ls-remote origin dev` and `git ls-remote origin main` (both non-empty). If `main` missing, flip `blocked` and ask product-owner — do NOT create it.
 3. **Create or reuse the PR, verify refs, check diff and mergeability:** per `sdlc-gitflow` PR mechanics — with these release-specific params: `--base main --head dev`, title starting with PARENT main ticket key in `[<KEY>]` form (e.g. `[DRN-123]`, never `Closes`/`Fixes`/`Resolves` + issue key — auto-completes ticket and kills later phases).
-4. **Critical-release check (Policy 08 statement 2a).** Run it as soon as the PR exists, before any wait on CI or on mergeability: critical release goes to the owner at once. Read only commit messages and PR labels — never code:
+4. **Critical-release check (Policy 08 statement 2a).** Run it as soon as the PR exists, before any wait on CI or on mergeability: critical release goes to the owner at once. Read only PR labels — never code:
    ```bash
-   git log --format='%h %s%n%b' origin/main..origin/dev | grep -F '(MINOR)'          # breaking change
    gh pr list -R <owner>/<repo> --base dev --state merged --label release-review --limit 100 --json number,title,url,mergeCommit
    git merge-base --is-ancestor <mergeCommit.oid> origin/main || echo "in this release"   # per labelled PR
    ```
-   Critical = any `(MINOR)` line, or any `release-review` PR whose merge commit is not yet on `main`. Not critical → step 5. Critical → do NOT merge:
+   Critical = any `release-review` PR whose merge commit is not yet on `main`. A `(MINOR)` commit alone is not critical: the PR gate labels a break no approved spec declared, and a break the spec declared was approved with it. Not critical → step 5. Critical → do NOT merge:
    - Resolve the owner at runtime (`Owner` property on your ticket, else nearest ancestor's, else ROOT `creator_id` when `creator_type` is `member`, else workspace owner — never a hardcoded name/UUID). Reassign your ticket: `multica issue update <own-id> --assignee-id <owner-user_id>`, then `multica issue status <own-id> todo`.
-   - Post ONE `blocker-report` Blocker comment on your ticket. `## BLOCKER`: release PR URL, and a table of every trigger — `(MINOR)` commit (hash + subject) or labelled PR (link + the trigger named in its gate report). **From:** the owner's member mention (notify-only). `## OPTIONS`: **A — merge now** (reply `A` with release-manager's mention); **B — hold until a fix lands** (file the fix as a normal ticket; reply `A` once it is merged into `dev`). Name release-manager in prose — no agent mention link in this comment.
+   - Post ONE `blocker-report` Blocker comment on your ticket. `## BLOCKER`: release PR URL, and a table of every trigger — each labelled PR (link + the trigger named in its gate report). **From:** the owner's member mention (notify-only). `## OPTIONS`: **A — merge now** (reply `A` with release-manager's mention); **B — hold until a fix lands** (file the fix as a normal ticket; reply `A` once it is merged into `dev`). Name release-manager in prose — no agent mention link in this comment.
    - END. Nothing ships until the owner replies A.
    - **On the owner's reply A** (you are mentioned on the ticket): confirm the reply is from the resolved owner, reassign the ticket back to yourself (`multica issue update <own-id> --assignee-id <your agent id> --no-start`, so the reassignment starts no second run) and flip it `in_progress`. `git fetch origin --prune`; if `origin/dev` moved since your handoff, run this check again — a trigger the owner has not seen → hand over again listing only the new ones; otherwise continue to step 5.
 5. **Merge:** `gh pr merge <PR#> --merge` (merge commit — no squash/rebase, to preserve dev history on release line). Confirm merged: `gh pr view <PR#> --json state -q .state` prints `MERGED`.
@@ -41,7 +40,7 @@ Triggered by assignment or promotion to `todo` of `[P<num>-2] Release: <scope>` 
 
 - Never echo or log credentials (PATs, SSH keys) — redact as `***`.
 - Never open more than one release PR per cycle.
-- Never merge a critical release without the resolved owner's reply A, and never read code, diffs or tests to judge one — the check is commit messages and PR labels only.
+- Never merge a critical release without the resolved owner's reply A, and never read code, diffs or tests to judge one — the check is PR labels only.
 - Never target any base but `main` or any head but `dev`.
 - Never trigger, wait for, or verify package-publish workflow beyond one non-blocking snapshot in step 6 — CI's job, not yours.
 - Never write `(MAJOR)` in release PR title, merge-commit subject, or any commit — pipeline reads that marker and bumps major. Major number frozen: owner's call alone, outside a cycle (Policy 08 statement 12). Breaking change in the release carries `(MINOR)`, so pipeline cuts `v1.2.3` → `v1.3.0`; normal release needs no marker (patch, `v1.2.3` → `v1.2.4`).

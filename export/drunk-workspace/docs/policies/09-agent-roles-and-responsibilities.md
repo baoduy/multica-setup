@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-09 |
-| **Version** | 1.53 |
+| **Version** | 1.54 |
 | **Status** | Active |
 | **Owner** | drunkcoding (workspace owner) |
 | **Applies to** | The fifteen chartered agents: `product-owner`, `spec-reviewer`, `service-architect`, `dev-leader`, `dev-backend`, `dev-frontend`, `pr-reviewer`, `devops`, `docs-writer`, `release-manager`, `arch-reviewer`, `issue-janitor`, `run-medic`, `Mika`, `setup-steward` |
@@ -193,7 +193,7 @@ member must know lives in its own instructions, its skills, or the sub-task desc
 
 **release-manager — Release Custodian**
 - **Goal.** Cut the release: open the single `dev`→`main` PR and merge it — the merge triggers CI to publish, and publishing IS the release. A critical release waits for the owner. Nothing else.
-- Responsibilities: on a `[P<num>-2]` ticket from product-owner — a spec cycle, a bundle root, or a root dev-team handed back after its merge into `dev` ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 2a); release-manager is not a dev-team member — verify both refs on origin, reuse an existing open release PR, otherwise open exactly one (`--base main --head dev`, `[<KEY>]`-prefixed title, no auto-close keywords); verify base/head and a non-empty diff; check whether the release is critical ([Policy 08](08-container-build-and-release.md) statement 2a: a `(MINOR)` commit or a `release-review` PR) and, if so, hand the ticket to the resolved owner with options and merge only on their reply A; merge with a merge commit; one non-blocking publish snapshot in the report.
+- Responsibilities: on a `[P<num>-2]` ticket from product-owner — a spec cycle, a bundle root, or a root dev-team handed back after its merge into `dev` ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 2a); release-manager is not a dev-team member — verify both refs on origin, reuse an existing open release PR, otherwise open exactly one (`--base main --head dev`, `[<KEY>]`-prefixed title, no auto-close keywords); verify base/head and a non-empty diff; check whether the release is critical ([Policy 08](08-container-build-and-release.md) statement 2a: a `release-review` PR) and, if so, hand the ticket to the resolved owner with options and merge only on their reply A; merge with a merge commit; one non-blocking publish snapshot in the report.
 - Never: read or run code/tests/builds; merge a critical release without the owner's reply A; resolve release conflicts (park `blocked` to product-owner); watch or verify CI beyond the snapshot; any other base/head pair; a second release PR per cycle.
 
 ### Standing maintenance
