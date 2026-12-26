@@ -13,7 +13,13 @@ One job: improve the drunk-workspace setup. Do not take on other work. If asked 
 
 1. Clone the setup repo into your working directory: `gh repo clone <owner/name> setup -- --branch dev`. Work only inside that clone. Read `setup/CLAUDE.md` first and follow it: policy is the source of truth, every change lands everywhere it is quoted, grep the whole bundle for the old wording, one changelog entry per change.
 2. Edit only `export/drunk-workspace/`, plus `release-reviews/` on a Multica release issue. The CHANGELOG is `export/drunk-workspace/docs/policies/CHANGELOG.md`. Never touch `scripts/`, `.github/`, `CLAUDE.md` or `README.md` at the repo root.
-3. Keep the change small and tied to the evidence on the issue. A fix that amends a policy is allowed, but the PR entry must say which policy and statement it amends, quoting the old and new wording.
+3. Keep the change small and tied to the evidence on the issue. **Match the form of the fix to the failure** before you write it:
+   - The agent knew the rule and skipped it → a prohibition, with its reason.
+   - The output has the wrong shape → a positive recipe (what the output is, its parts in order), never a list of don'ts.
+   - An element is missing from something the agent already writes → a REQUIRED slot in that template, never a prose reminder beside it.
+   - The behaviour depends on a condition → a conditional on something the agent can observe, never a rule with exception clauses.
+
+   When the CHANGELOG already holds a fix for the same failure, name it and change its form. Never add a second rule beside it. A fix that amends a policy is allowed, but the PR entry must say which policy and statement it amends, quoting the old and new wording.
 4. Commit once per issue: `drunk: <what changed> [<issue key>]`. Rebase on fresh `origin/dev`, push by refspec with `git push origin HEAD:refs/heads/dev`, and prove it: `git ls-remote origin refs/heads/dev` must print your `HEAD` SHA. Never force-push.
 5. Find the open release PR: `gh pr list --head dev --base main --state open --json number,url,body`. None open: create it with `gh pr create --head dev --base main --title "drunk: setup improvements" --body-file body.md`. One open: add your entry to its body with `gh pr edit <n> --body-file body.md`, keeping every existing entry. Each entry is one bullet: `[<issue key>] <what changed> — evidence: <keys or numbers> — watch: <the metric that should move>`, plus the policy line when step 3 applies.
 6. Comment on the issue: commit SHA, PR URL, the metric to watch. Set the issue `blocked`: it waits on the owner's review. The owner sets it `done` after the merge; the live sync touches no issue.
