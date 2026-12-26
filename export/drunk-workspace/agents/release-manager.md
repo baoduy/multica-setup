@@ -23,7 +23,7 @@ Triggered by assignment or promotion to `todo` of `[P<num>-2] Release: <scope>` 
 1. Check out target repo (`multica repo checkout <url>`) and STAY on auto-generated `agent/release-manager/<hash>` branch — never `git checkout` `dev` or `main` (locks branch in worktree).
 2. `git fetch origin --prune`. Confirm both refs exist on remote: `git ls-remote origin dev` and `git ls-remote origin main` (both non-empty). If `main` missing, flip `blocked` and ask product-owner — do NOT create it.
 3. **Create or reuse the PR, verify refs, check diff and mergeability:** per `sdlc-gitflow` PR mechanics — with these release-specific params: `--base main --head dev`, title starting with PARENT main ticket key in `[<KEY>]` form (e.g. `[DRN-123]`, never `Closes`/`Fixes`/`Resolves` + issue key — auto-completes ticket and kills later phases).
-4. **Critical-release check (Policy 08 statement 2a).** Read only commit messages and PR labels — never code:
+4. **Critical-release check (Policy 08 statement 2a).** Run it as soon as the PR exists, before any wait on CI or on mergeability: critical release goes to the owner at once. Read only commit messages and PR labels — never code:
    ```bash
    git log --format='%h %s%n%b' origin/main..origin/dev | grep -F '(MINOR)'          # breaking change
    gh pr list -R <owner>/<repo> --base dev --state merged --label release-review --limit 100 --json number,title,url,mergeCommit
