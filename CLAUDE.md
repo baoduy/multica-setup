@@ -92,21 +92,42 @@ installed globally for Claude Code at `~/.claude/skills/archify`.
   on every `multica-release-review` run too. The bundle version is in
   `skills/archify/skill-release.json`. The upstream version is
   `gh api repos/tt-a1i/archify/releases/latest --jq .tag_name`.
-- Sync = replace the bundle dir with upstream `archify/` at the release tag.
-  The bundle intentionally drops `test/` and the rendered `examples/*.html`.
-  It keeps the bundle-only `config.json` (the Multica import origin). Live
-  drops NUL bytes from skill files, so each raw NUL in an upstream file
-  becomes the escape `\u0000` (`renderers/shared/diagnostics.mjs` has two).
-  Lint L11 blocks the merge if one is left. Live also caps a skill at 1 MB
-  per file and 8 MB (8388608 bytes) of supporting files in total. So the
-  bundle drops `modules/code-analysis/` (22 MB with its vendored parsers),
-  and `SKILL.md`'s Code Analysis paragraph says that the module is absent.
-  `renderers/shared/generated-validators.mjs` (1.5 MB) ships as
-  `generated-validators.gz.b64` (`gzip -9nc <file> | base64`) behind a small
-  loader of the same name. Diff first
-  (`diff -rq <clone>/archify export/drunk-workspace/skills/archify`), so the
-  only differences are those listed here. Before you commit, check that no
-  file is over 1 MB and that the supporting files total under 8 MB.
+- Sync = replace the bundle dir with upstream `archify/` at the release tag,
+  then re-apply the bundle patches below. Each patched line carries the
+  comment `Multica bundle patch`, so
+  `grep -rl 'Multica bundle patch' export/drunk-workspace/skills/archify`
+  lists the patched files.
+  - The bundle drops `test/` and the rendered `examples/*.html` when upstream
+    ships them (v3.4.0 ships neither). It keeps the bundle-only `config.json`
+    (the Multica import origin).
+  - Live drops NUL bytes from skill files, so each raw NUL in an upstream
+    file becomes the escape `\u0000`. Lint L11 blocks the merge if one is
+    left. v3.4.0 has none: `renderers/shared/diagnostics.mjs` uses the escape
+    upstream.
+  - Live caps a skill at 1 MB per file and 8 MB (8388608 bytes) of supporting
+    files in total. So the bundle drops `modules/code-analysis/` (22 MB with
+    its vendored parsers). `SKILL.md` says that the module is absent in two
+    places: a paragraph at the top of Repository diagrams and the Code
+    Analysis paragraph.
+  - Three upstream files ship gzipped and base64-encoded
+    (`gzip -9nc <file> | base64`), each behind a small loader:
+    `renderers/shared/generated-validators.mjs` (1.6 MB) as
+    `generated-validators.gz.b64` and
+    `renderers/shared/generated-brand-marks.mjs` as
+    `generated-brand-marks.gz.b64`, each behind a loader of the same name;
+    `assets/template.html` (1.2 MB) as `assets/template.html.gz.b64`, behind
+    the bundle-only `renderers/shared/template-source.mjs`.
+  - Four files read the template through `readTemplate()` from that loader:
+    `bin/archify.mjs` (its file check names the `.gz.b64`),
+    `renderers/shared/cli.mjs`, `renderers/shared/svg-bake.mjs` and
+    `renderers/sequence/render-sequence.mjs`.
+
+  Diff first (`diff -rq <clone>/archify export/drunk-workspace/skills/archify`),
+  so the only differences are those listed here. Check that each `.gz.b64`
+  decodes to the upstream file:
+  `base64 -d < <file>.gz.b64 | gunzip | cmp - <upstream file>`. Before you
+  commit, check that no file is over 1 MB and that the supporting files total
+  under 8 MB.
 - Read the upstream `CHANGELOG.md` before you sync. A major or minor bump can
   change the CLI, the schemas or the IR shape. Re-check everything in the
   bundle that quotes archify commands, types or file names. Find them with
