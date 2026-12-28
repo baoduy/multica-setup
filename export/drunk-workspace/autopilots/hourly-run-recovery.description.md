@@ -46,17 +46,16 @@ Every hour, find the tickets whose agent run stopped without finishing and hand 
             error: ($n.error // "" | .[0:200])})
    ' ./tasks.json > ./raw.json || echo "SWEEP PARTIAL: candidate join failed" >&2
    jq -c '.[]' ./raw.json | while read -r row; do
-     i=$(jq -r .issue_id <<<"$row")
+     i=$(jq -r .issue_id <<<"$row"); t=$(jq -r .task_id <<<"$row")
      issue=$(multica issue get "$i" --output json </dev/null) && kids=$(multica issue children "$i" --output json </dev/null) \
        && runs=$(multica issue runs "$i" --output json </dev/null) \
+       && out=$(jq -r --arg t "$t" '[.[] | select(.id == $t) | .result.output // ""] | .[0] // "" | tostring | .[0:200]' <<<"$runs") \
        || { echo "SWEEP PARTIAL: issue lookup failed for $i" >&2; continue; }
-     jq -c --argjson issue "$issue" --argjson kids "$kids" --argjson runs "$runs" --slurpfile agents ./agents.json '
+     jq -c --argjson issue "$issue" --argjson kids "$kids" --arg out "$out" --slurpfile agents ./agents.json '
        select($issue.assignee_type == "agent" and ($issue.status | IN("todo", "in_progress")) and $kids.total == 0
               and ($issue.blocked_by // [] | all(.closed)))
-       | .task_id as $t
        | . + {identifier: $issue.identifier, title: $issue.title, status: $issue.status,
-              assignee_name: ([$agents[0][] | select(.id == $issue.assignee_id) | .name] | .[0]),
-              output: ([$runs[] | select(.id == $t) | .result.output // ""] | .[0] // "" | tostring | .[0:200])}' <<<"$row" \
+              assignee_name: ([$agents[0][] | select(.id == $issue.assignee_id) | .name] | .[0]), output: $out}' <<<"$row" \
        || echo "SWEEP PARTIAL: issue filter failed for $i" >&2
    done | jq -s . > ./candidates.json
    ```
