@@ -9,7 +9,7 @@ Every hour, find the tickets whose agent run stopped without finishing and hand 
 
 - **Audience** — each ticket's human owner (resolved per the Workspace Context, **Tickets**), and the workspace owner for an escalation. This autopilot runs in `run_only` mode and creates NO run issue: the `blocked` flip and the hand-off comment on the ticket's root are the record. A run that finds nothing stranded leaves no trace at all.
 - **Scope** — every agent in this workspace, read at run time with `multica agent list --output json`, never hardcoded. Only a LEAF issue (no sub-issues) that is ASSIGNED TO AN AGENT, sits at `todo` or `in_progress`, has no task in flight and no open blocker is handed off. A ticket held by an open blocker (Workspace Context, **Holding a ticket for another ticket**) waits for that ticket, and the platform wakes its assignee when the blocker closes. An issue assigned to a member is already with a person; one assigned to a squad or to nobody has no agent run.
-- **Detection signal.** Issue status alone tells you nothing: a run that dies or gives up leaves the issue exactly as it was. The signal is the AGENT TASK joined against the issue (`multica agent tasks <agent-id> --output json`: `status`, `error`, `result`, `issue_id`, `created_at`, `completed_at`). **Never filter class B on the wording of `result.output`**; the structural fact (task completed, leaf issue still open, no newer task) is the signal.
+- **Detection signal.** Issue status alone tells you nothing: a run that dies or gives up leaves the issue exactly as it was. The signal is the AGENT TASK joined against the issue (`multica agent tasks <agent-id> --output json`: `status`, `error`, `issue_id`, `created_at`, `completed_at`). Since Multica 0.17.3 an `agent tasks` row carries `result: null`, so the script reads a run's last output from `multica issue runs <issue-id> --output json`, the row whose `id` is the task's `id`. **Never filter class B on the wording of `result.output`**; the structural fact (task completed, leaf issue still open, no newer task) is the signal.
 - **Constraints**
   - **You never decide for the owner.** No retry, no wake, no agent mention, no judgment on whether the error is transient. The owner reads the error and decides.
   - **A hand-off ends the matter for this autopilot.** The ticket is then `blocked`, so the script drops it from every later sweep. Nothing else to record.
@@ -43,17 +43,19 @@ Every hour, find the tickets whose agent run stopped without finishing and hand 
             else empty end) as $class
          | {class: $class, issue_id: $n.issue_id, agent_id: $n.agent_id, agent_name: $names[$n.agent_id],
             task_id: $n.id, created_at: $n.created_at, completed_at: $n.completed_at,
-            error: ($n.error // "" | .[0:200]), output: ($n.result.output // "" | tostring | .[0:200])})
+            error: ($n.error // "" | .[0:200])})
    ' ./tasks.json > ./raw.json || echo "SWEEP PARTIAL: candidate join failed" >&2
    jq -c '.[]' ./raw.json | while read -r row; do
-     i=$(jq -r .issue_id <<<"$row")
+     i=$(jq -r .issue_id <<<"$row"); t=$(jq -r .task_id <<<"$row")
      issue=$(multica issue get "$i" --output json </dev/null) && kids=$(multica issue children "$i" --output json </dev/null) \
+       && runs=$(multica issue runs "$i" --output json </dev/null) \
+       && out=$(jq -r --arg t "$t" '[.[] | select(.id == $t) | .result.output // ""] | .[0] // "" | tostring | .[0:200]' <<<"$runs") \
        || { echo "SWEEP PARTIAL: issue lookup failed for $i" >&2; continue; }
-     jq -c --argjson issue "$issue" --argjson kids "$kids" --slurpfile agents ./agents.json '
+     jq -c --argjson issue "$issue" --argjson kids "$kids" --arg out "$out" --slurpfile agents ./agents.json '
        select($issue.assignee_type == "agent" and ($issue.status | IN("todo", "in_progress")) and $kids.total == 0
               and ($issue.blocked_by // [] | all(.closed)))
        | . + {identifier: $issue.identifier, title: $issue.title, status: $issue.status,
-              assignee_name: ([$agents[0][] | select(.id == $issue.assignee_id) | .name] | .[0])}' <<<"$row" \
+              assignee_name: ([$agents[0][] | select(.id == $issue.assignee_id) | .name] | .[0]), output: $out}' <<<"$row" \
        || echo "SWEEP PARTIAL: issue filter failed for $i" >&2
    done | jq -s . > ./candidates.json
    ```
