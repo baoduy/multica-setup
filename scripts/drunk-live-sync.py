@@ -164,7 +164,11 @@ def live_value(live, kind, name, field):
     if kind == "workspace":
         return mjson("workspace", "get", name).get(field) or ""
     t = table(live, kind)
-    return (t[name].get(field) or "") if name in t else None
+    if name not in t:
+        return None
+    if kind == "agent" and field == "instructions":  # `agent list` rows carry none since Multica 0.17.3
+        return mjson("agent", "get", t[name]["id"]).get(field) or ""
+    return t[name].get(field) or ""
 
 
 def norm(kind, field, text):

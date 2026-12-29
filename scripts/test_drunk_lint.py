@@ -76,3 +76,16 @@ if __name__ == "__main__":
     assert gone == {("agent", "medium-publisher"), ("squad", "blog-team"), ("project", "drunk-blogs"),
                     ("skill", "medium-publishing")}, gone
     print("ok retire", sorted(gone))
+    # `agent list` rows carry no instructions (Multica 0.17.3): the read-back asks `agent get`.
+    calls, real = [], sync.mjson
+    sync.mjson = lambda *a: calls.append(a) or {"instructions": "body\n"}
+    try:
+        fake = type("L", (), dict.fromkeys(("squads", "projects", "autopilots", "skills"), {}))()
+        fake.agents = {"mika": {"id": "a1", "description": "d"}}
+        assert sync.live_value(fake, "agent", "mika", "instructions") == "body\n"
+        assert sync.live_value(fake, "agent", "mika", "description") == "d"
+        assert sync.live_value(fake, "agent", "ghost", "instructions") is None
+        assert calls == [("agent", "get", "a1")], calls
+    finally:
+        sync.mjson = real
+    print("ok agent instructions read with agent get")
