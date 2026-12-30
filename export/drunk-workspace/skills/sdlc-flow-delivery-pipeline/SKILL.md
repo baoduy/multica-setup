@@ -78,7 +78,7 @@ Stage N's barrier fires only when every sub-task at stage ≤ N is terminal (`do
 
 ## Human touch points
 
-Every row that reaches a person reaches them on the ROOT ticket: a clarification round or a bug confirmation in its own shape, a stopped run as run-medic's `## ESCALATION`, every other one as ONE `## ESCALATION` comment the root's agent posts with the owner's mention. The owner replies in that thread. No sub-ticket is assigned to a person or carries a member mention (Policy 10 statement 8).
+Every row that reaches a person reaches them on the ROOT ticket: a clarification round or a bug confirmation in its own shape, a stopped run as run-medic's `## ESCALATION`, every other one as ONE `## ESCALATION` the root's agent posts with the owner's mention. Each is a question card the person answers with a click (Workspace Context), except run-medic's plain comment, which the owner answers in its thread. No sub-ticket is assigned to a person or carries a member mention (Policy 10 statement 8).
 
 | Gate | Cap | Then |
 |---|---|---|

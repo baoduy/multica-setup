@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-07 |
-| **Version** | 1.14 |
+| **Version** | 1.15 |
 | **Status** | Active |
 | **Owner** | product-owner (intake, root-cause, confidence gate, triage) |
 | **Applies to** | Every reported bug, every architecture-sweep finding routed as a defect, every PR-gate REWORK finding, and every blocker escalation |
@@ -62,7 +62,7 @@ format, not this policy's three-section shape.
 2. **When the ticket already carries structured filing sections** (a QC-consolidated defect or an architecture-sweep finding routed for triage — both use the `bug-report` three-section shape), product-owner starts from them: verifies the stated location instead of re-deriving from zero, and treats the stated Root cause as a hypothesis to confirm or refute, never as settled diagnosis.
 3. **Confidence gates delegation, with no override.**
    - **≥ 90%** (confirmed) → auto-delegate straight to Workflow C **immediately** — the root-cause report itself is the implementation basis, no separate spec is written — plus ONE FYI comment to the requester (member mention) stating root cause, confidence, and that the fix is delegated ("reply to halt").
-   - **< 90%** (possibly by-design, config, or user error) → post the report and require the requester to explicitly confirm before any delegation. Never inflate confidence to skip this step.
+   - **< 90%** (possibly by-design, config, or user error) → post the report and ask the requester to confirm it on a question card ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 5); nothing is delegated before the requester explicitly confirms, and an unanswered or dismissed card is no confirmation. Never inflate confidence to skip this step.
    - **Pure question, no change requested** → the report ends the workflow; nothing is delegated.
 4. **A Workflow B spec is written only if the requester asks for one** — it then passes the spec-review gate ([Policy 04](04-code-and-spec-review.md)) like any other spec; a bug fix does not require one by default.
 5. **A pipeline, build-script or Helm chart root cause is Workflow D, never dev-team.** Regardless of confidence, a fix that lives in a pipeline, a build script or a Helm chart (any `Chart.yaml`) routes to `devops`, reported and handed off explicitly — Workflow A's auto-delegate does not apply to that class.

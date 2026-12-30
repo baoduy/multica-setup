@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-10 |
-| **Version** | 1.5 |
+| **Version** | 1.6 |
 | **Status** | Active |
 | **Owner** | product-owner (sets `Owner` on the roots it creates; every agent shares the resolution duty) |
 | **Applies to** | Every ticket in the workspace — main tickets, spec-review sub-tasks, phase tickets, dev sub-tasks, gate handoffs, arch/BDD findings, and autopilot-filed issues |
@@ -33,8 +33,8 @@
                  ▼
    ③ workspace owner (multica workspace member list, role owner)  ◀── LAST resort
 
-   A person owns the ROOT only, and is asked there only: ONE `## ESCALATION` comment
-   on the root, with their mention. A sub-ticket is owned by its assignee agent:
+   A person owns the ROOT only, and is asked there only: ONE `## ESCALATION` question
+   card on the root, with their mention. A sub-ticket is owned by its assignee agent:
    no `Owner`, no member assignee, no member mention, no member subscriber.
 ```
 
@@ -101,7 +101,7 @@ ticket's human owner.
 7. **The workspace owner is the last resort, never the default.** Reaching step 3 means
  steps 1–2 both failed; if that happens often it signals agent-filed roots with no `Owner`
  (statement 5), not correct routing.
-8. **A human handoff is an `## ESCALATION` comment on the root, never an assignment.** A
+8. **A human handoff is an `## ESCALATION` question card on the root, never an assignment.** A
  sub-ticket that needs the owner goes up the tree: its agent flips it `blocked` and reports
  on its own ticket, ending the report with the mention of its parent's agent, and each
  leader passes it on the same way ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 5).
@@ -109,11 +109,12 @@ ticket's human owner.
  top-level comment from a run that a comment on that same ticket started, so the root's
  agent must be woken on the child.
  The root's assignee agent — a squad's leader; or, when a member or nobody holds the root,
- the agent that owns the highest ticket under it — posts ONE top-level `## ESCALATION`
- comment on the root, with the options and the owner's member mention (`blocker-report`).
- That mention is the notification: it reaches the owner's inbox and starts no run. The
- owner replies in that thread. The reply wakes that agent, which relays the decision down
- to the ticket that waits. No agent assigns a ticket to a member to get a decision.
+ the agent that owns the highest ticket under it — posts ONE `## ESCALATION` on the root
+ as a question card ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 5): the options,
+ each under its letter, and the owner's member mention (`blocker-report`). That mention is
+ the notification: it puts the card in the owner's inbox and starts no run. The owner
+ answers the card with a click, or replies in its thread. The answer wakes that agent,
+ which relays the decision down to the ticket that waits. No agent assigns a ticket to a member to get a decision.
  product-owner's own comments to a person — a clarification round, a spec preview, an FYI —
  go on the root ticket too, also when the work is a sub-issue. Two things are not handoffs
  and stay as they are: a root whose deliverable awaits a human sits `in_review`
@@ -153,7 +154,8 @@ never a pinned UUID.
 - Any open ticket resolves to a **non-null member** through the order in statement 2.
 - No open sub-ticket is assigned to a member, and none created after v1.5 carries `Owner` or
 keeps the owner subscribed (triage findings excepted, statement 10).
-- Every decision asked of a person is an `## ESCALATION` comment on a root ticket.
+- Every decision asked of a person is a question card on a root ticket (`run-medic`'s
+hand-off, a plain comment, excepted).
 - No skill, agent, squad, or autopilot contains a hardcoded member name/UUID for owner
 routing (`grep` for the workspace owner's UUID returns only the Policy 09 identity header,
 historical audit notes, and the blog domain).

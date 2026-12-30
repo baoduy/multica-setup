@@ -90,8 +90,8 @@ These come from the Workspace Context and Policy 09:
 - **A person owns the root ticket only, and is asked there only** (Policy 10).
   A sub-ticket is owned by its agent: no `Owner`, no member assignee, no
   member mention. A decision for the owner goes up the tree, and the root's
-  agent posts one `## ESCALATION` comment on the root with the owner's
-  mention. The owner replies in that thread.
+  agent posts one `## ESCALATION` question card on the root with the owner's
+  mention. The owner answers it with a click.
 - **Ticket keys.** Roots carry a type prefix (`[Feature]`, `[Bug]`, `[CICD]`,
   …). Children are `[S<num>]` spec review, `[P<num>-n]` product phases and
   `[D<num>-n]` dev-team stages, where `<num>` is the parent's key number.
