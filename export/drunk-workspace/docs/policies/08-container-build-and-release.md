@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-08 |
-| **Version** | 1.7 |
+| **Version** | 1.8 |
 | **Status** | Active |
 | **Owner** | devops (build/publish automation) · release-manager (the `dev`→`main` release) |
 | **Applies to** | Every drunk repo that publishes a NuGet/npm package, a container image, or a Helm chart |
@@ -81,7 +81,7 @@ covers everything CI does to produce a published artifact.
    release-manager posts a `## BLOCKER` + `## OPTIONS` report on its release ticket listing
    every trigger with its PR link — **A** merge now, **B** hold until a fix lands — parks the
    ticket `blocked` and hands up. product-owner puts those options to the resolved owner as an
-   `## ESCALATION` comment on the root ticket
+   `## ESCALATION` question card on the root ticket
    ([Policy 10](10-ticket-ownership-and-owner-pickup.md) statement 8); the release ticket is never
    assigned to a person. release-manager merges only when product-owner re-arms it with the
    owner's reply A, re-checking first if `dev` moved since the hand-up. Large diffs,

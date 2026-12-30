@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "c13ed9b9-35fe-4086-9d85-7a17c0acac98",
+  "receiptId": "ac71f63b-58b6-4d81-89b3-5a8b86d74ec5",
   "status": "current",
   "command": "deliver",
   "type": "workflow",
   "input": "/Users/steven/_CODE/multica-setup/.archify/workflow-setup-improvement-loop/candidate.json",
   "output": "/Users/steven/_CODE/multica-setup/.archify/workflow-setup-improvement-loop/setup-improvement-loop.html",
   "specification": {
-    "sha256": "ee5d5c8f443876c68cdb262bdf485d1f18c64f33263fe2fce4e2e5b0191af775",
-    "bytes": 6682
+    "sha256": "82694f70a07a5eb3621b6b4120f08ef0f2c4b3c0b4ea1d97860a6bcf6e243c71",
+    "bytes": 6113
   },
   "artifact": {
-    "sha256": "2f2885cad261b548e01b595a5abc71f4af5e0409882b8d6ee29d5084c4efedae",
-    "bytes": 768552
+    "sha256": "86bafbdafb5276adf3e0432c831f4a0022ba8cb78929ec27d2e84b0a14c946c9",
+    "bytes": 1219955
   }
 }

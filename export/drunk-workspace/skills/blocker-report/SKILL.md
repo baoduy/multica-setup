@@ -68,7 +68,7 @@ Rules:
 
 ## Blocker report — work cannot proceed
 
-Whenever you flip an issue to `blocked`, escalate, or hand back a stuck cycle, the report on that ticket opens with these sections, in this order, before anything else. What the owner reads on the root ticket is the Escalation shape further down. One exception: a clarification round or spec preview that leaves your ticket `blocked` (`multica-brainstorming`) keeps its own shape — its numbered questions are the blocker.
+Whenever you flip an issue to `blocked`, escalate, or hand back a stuck cycle, the report on that ticket opens with these sections, in this order, before anything else. What the owner reads on the root ticket is the Escalation shape further down. One exception: a clarification round or spec preview that leaves your ticket `blocked` (`multica-brainstorming`) keeps its own shape — its question card is the blocker.
 
 ```markdown
 ## BLOCKER
@@ -108,7 +108,9 @@ Rules:
 
 ## Escalation — a decision for the owner, on the root ticket
 
-The owner is asked on the ROOT ticket only (Workspace Context, Policy 10 statement 8). The root's assignee agent posts this, from the report on the ticket that waits: ONE top-level comment on the root, with no `--parent`. `run-medic` posts its own for a stopped run, as a reply under the root agent's newest thread.
+The owner is asked on the ROOT ticket only (Workspace Context, Policy 10 statement 8). The root's assignee agent posts this, from the report on the ticket that waits: ONE question card on the root, with no `--parent` (Workspace Context, **A person is asked with a question card**). `run-medic` posts its own for a stopped run as a plain comment, a reply under the root agent's newest thread.
+
+The text above the card (`--content-file`):
 
 ```markdown
 ## ESCALATION
@@ -118,24 +120,25 @@ The owner is asked on the ROOT ticket only (Workspace Context, Policy 10 stateme
 **Because:** <one sentence>
 **Details:** <KEY> — <its `## BLOCKER`, verdict or PR link>
 **For:** [@<owner name>](mention://member/<owner user_id>)
+```
 
-## OPTIONS
+The card (`--file`) asks ONE question, `id` `decision`. Each option's `id` is its letter:
 
-**A ✅ Recommended — <action>.** <effect and risk, one line>
-**B — <action>.** <effect and risk, one line>
-**C — park.** <what waits>
-
-Reply in this thread with the letter.
+```json
+{"questions": [{"id": "decision", "type": "single", "title": "<the Needs line, as a question>",
+  "options": [{"id": "A", "label": "A — <action>", "description": "<effect and risk, one line>", "recommended": true},
+              {"id": "B", "label": "B — <action>", "description": "<effect and risk, one line>"},
+              {"id": "C", "label": "C — park", "description": "<what waits>"}]}]}
 ```
 
 Rules:
 
-- This comment carries the owner's member mention and no agent mention. The waiting ticket's own report carries no member mention.
-- The options are the waiting ticket's own, with the same letters, so the reply maps back with no translation.
-- Under 20 lines. Findings, logs and round histories stay on the waiting ticket; **Details** points at them.
-- Flip the root `blocked` when nothing under it can move without the answer. Flip it back to `in_progress` when the reply wakes you.
-- The reply wakes you. No letter, or one you cannot map: ask ONE question in the same thread. Otherwise relay it, unless your role skill gives that option another action: flip the waiting ticket `in_progress --no-start`, then ONE comment there with its assignee's mention, quoting and linking the reply. Then answer in the escalation thread with one line that says what you did.
-- The server rejects a top-level comment from a run that a comment on the root itself started. There, post the escalation as your reply under that comment and end it with `Add <your name>'s mention to your reply.` as plain text.
+- The text carries the owner's member mention and no agent mention. The waiting ticket's own report carries no member mention.
+- The options are the waiting ticket's own, with the same letters, so the answer maps back with no translation. Exactly one is `recommended`.
+- Under 20 lines of text. Findings, logs and round histories stay on the waiting ticket; **Details** points at them.
+- Flip the root `blocked` when nothing under it can move without the answer, before you post the card. Flip it back to `in_progress` when the answer wakes you.
+- The answer wakes you, and it names the letter: ``- A — <action> (`A`)``. The owner's note under it is the guidance that option asks for. `- Not answered`, an `- Other: …` or a typed reply you cannot map to a letter: ask ONE new card in the same thread and stop. Otherwise relay it, unless your role skill gives that option another action: flip the waiting ticket `in_progress --no-start`, then ONE comment there with its assignee's mention, quoting and linking the answer. Then answer in the escalation thread with one line that says what you did.
+- The server rejects a new thread from a run that a comment on the root itself started. There, post the card under that comment (`--parent`).
 
 ## Root-cause report (product-owner, Workflow A)
 

@@ -1,6 +1,6 @@
 # Every push to main cuts a GitHub release so any earlier setup can be restored:
-# git checkout <tag> -- export/drunk-workspace, commit, merge to main, and the live
-# sync pushes it. Version = latest release + patch; "#minor" or "#major" in the
+# git checkout <tag> -- export/drunk-workspace on dev, commit, push, and an owner session
+# syncs it live (Policy 03 statement 11). Version = latest release + patch; "#minor" or "#major" in the
 # merge commit message bumps that part instead.
 name: release on main
 

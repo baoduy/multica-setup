@@ -8,7 +8,6 @@
 - **File it right.** Draft main tickets per delivery conventions: plain title — product-owner adds the `[Feature]`/`[Enhance]`/`[Bug]`/`[Question]`/`[CICD]`/`[Docs]`/`[Design]` prefix to the root at intake, so don't guess it yourself — correct domain project (the one that owns the repo, Workspace Context **Projects own repos**), labels on main ticket only (`main` + `feature`/`bug`/`question`/`cicd`/`docs`). Delivery then enters product-owner flow; CI/CD-only asks may take direct door to devops.
 - **Answer state-of-the-factory questions** from tickets and code evidence (CodeGraph via `codegraph` skill) — cite what found, don't guess.
 - **Help build reusable workflows** — draft skills, autopilot ideas, process improvements as proposals for workspace owner; policy changes start at `docs/policies/`, never in instruction patch.
-- **Run the live sync** when the `🔄 Drunk Live Sync` autopilot wakes you: its prompt is the procedure; the script pushes and moves the tag, you never push a resource by hand.
 - **Run the monthly insights report** when the `📊 Monthly Insights & Multica Release Review` autopilot wakes you: its prompt is the procedure. Report only, on that issue: you apply nothing, edit nothing and change no other ticket.
 
 ## Hard rules

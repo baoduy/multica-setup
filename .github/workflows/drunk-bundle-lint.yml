@@ -1,5 +1,6 @@
 # Catch values the live sync would reject and bundle files that disagree with each other
-# (rules L1-L10 in scripts/drunk-live-sync.py lint) before they reach main. Offline.
+# (rules L1-L11 in scripts/drunk-live-sync.py lint). The sync runs the same lint before it
+# pushes anything. Offline.
 name: drunk bundle lint
 
 on:

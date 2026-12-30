@@ -4,7 +4,8 @@ Local mirror of the live Multica workspace `drunk-workspace/`. The bundle holds 
 `manifest.json`. Edit locally first, keep the bundle byte-identical to what is
 pushed, and always confirm before pushing to a live workspace (see `../CLAUDE.md`).
 
-The drunk bundle improves itself weekly and syncs live when `main` is merged:
+The drunk bundle improves itself weekly. An owner session syncs `dev` live on the owner's yes,
+then `main` is merged as the record:
 see [`docs/drunk-setup-improvement-loop.md`](docs/drunk-setup-improvement-loop.md).
 
 ## Diagrams (drunk-workspace)
@@ -46,7 +47,7 @@ git checkout <tag> -- export/drunk-workspace   # on dev
 git commit -m "drunk: roll back to <tag>" && git push origin dev
 ```
 
-Merge that to `main` as usual; the live sync pushes the restored bundle.
+An owner session then syncs the restored bundle live on your yes, and opens the PR to `main`.
 
 ## Review-gate scoring — design lessons (2026-08)
 

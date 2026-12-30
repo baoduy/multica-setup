@@ -1,6 +1,6 @@
 # drunk-workspace export
 
-Full-workspace bundle: 29 skills, 17 agents, 2 squads, 5 projects, 9 autopilots (`autopilots/`, prompt in `*.description.md`), 12 labels, 8 properties, plus `workspace/workspace.context.md` — the workspace system prompt (Workspace Context) that Multica injects into every agent run. Push text byte-exact: pass the file content as a raw argv element (e.g. from Python `subprocess`) to `multica workspace update <id> --context`, `multica agent update <id> --instructions`, `multica squad update <id> --instructions` and `multica autopilot update <id> --description`; use `--content-stdin` for `multica skill update` and `multica skill files upsert`. Shell `"$(cat f)"` and `--context-stdin` drop the trailing newline, and `--context` decodes backslash escapes. Read every pushed resource back and diff it against the file.
+Full-workspace bundle: 29 skills, 17 agents, 2 squads, 5 projects, 8 autopilots (`autopilots/`, prompt in `*.description.md`), 12 labels, 8 properties, plus `workspace/workspace.context.md` — the workspace system prompt (Workspace Context) that Multica injects into every agent run. Push text byte-exact: pass the file content as a raw argv element (e.g. from Python `subprocess`) to `multica workspace update <id> --context`, `multica agent update <id> --instructions`, `multica squad update <id> --instructions` and `multica autopilot update <id> --description`; use `--content-stdin` for `multica skill update` and `multica skill files upsert`. Shell `"$(cat f)"` and `--context-stdin` drop the trailing newline, and `--context` decodes backslash escapes. Read every pushed resource back and diff it against the file.
 
 **Config files.** `properties/properties.json` carries the ACTIVE property definitions only — archived ones are
 dropped on purpose (the CLI has `property archive`/`unarchive` but no delete, so an archived definition lives on
@@ -15,10 +15,10 @@ requirements, defects, container/build/release). Every skill and agent derives f
 there; amend the policy first, then cascade. See the [index](docs/policies/00-policies-index.md).
 
 **Live sync ([Policy 03](docs/policies/03-source-control-branching.md) statement 11).** The tag `live/drunk` marks the
-`main` commit the live workspace matches. A merge to `main` that touches this bundle wakes the `🔄 Drunk Live Sync`
-autopilot through `.github/workflows/drunk-live-sync.yml`; `Mika` runs `scripts/drunk-live-sync.py`, which pushes
-the changed resources byte-exact, reads them back and moves the tag. `python3 scripts/drunk-live-sync.py --check`
-compares every supported file on `main` with live and pushes nothing.
+`dev` commit the live workspace matches. After a push to `dev`, an owner session asks the owner and, on a yes, runs
+`scripts/drunk-live-sync.py`, which pushes the changed resources byte-exact, reads them back and moves the tag. Then
+it opens or updates the one `dev`→`main` PR; merging `main` pushes nothing live. `python3 scripts/drunk-live-sync.py --check`
+compares every supported file on `dev` with live and pushes nothing.
 
 ## Layering (what an agent actually receives)
 

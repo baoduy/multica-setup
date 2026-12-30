@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Sync export/drunk-workspace from origin/main to the live drunk workspace.
+"""Sync export/drunk-workspace from origin/dev to the live drunk workspace.
 
-Run from the root of a clone of baoduy/multica-setup, on the host whose
-`multica` CLI is logged in to the drunk workspace (Policy 03 statement 11).
+Run from the root of a clone of baoduy/multica-setup, in an owner session: the
+owner's `multica` login, after the owner's yes (Policy 03 statement 11).
 
-  drunk-live-sync.py            push what changed between tag live/drunk and origin/main, and
-                                retire (archive or delete) each resource the merge removed
+  drunk-live-sync.py            push what changed between tag live/drunk and origin/dev, and
+                                retire (archive or delete) each resource those commits removed
   drunk-live-sync.py --check    compare every supported bundle file with live, and list live
                                 resources the bundle no longer has; push nothing
   drunk-live-sync.py --accept   like the default, but move the tag even when changes were
@@ -14,7 +14,7 @@ Run from the root of a clone of baoduy/multica-setup, on the host whose
                                 and files that disagree (rules L1-L11); no multica calls
 
 Prints one JSON report. Exit 0 = synced or up to date, 2 = blocked (tag not moved),
-1 = error. The tag moves only when every pushed resource reads back equal to its file.
+1 = error. A sync runs the lint first and pushes nothing when it fails. The tag moves only when every pushed resource reads back equal to its file.
 """
 import fcntl
 import hashlib
@@ -456,7 +456,7 @@ def sync(base, head, accept):
         if field == "config":
             text = show(head, path)
             if json_matches_live(live, kind, name, text):
-                already.append(path)  # applied live by hand before the merge
+                already.append(path)  # applied live by hand before this sync
                 continue
             old = run(["git", "show", "%s:%s" % (base, full)]) if status == "M" else ""
             extra = (agent_config_unsupported(old, text) if kind == "agent"
@@ -615,22 +615,24 @@ def main():
     os.makedirs(os.path.dirname(LOCK), exist_ok=True)
     with open(LOCK, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)  # a second run waits, then finds nothing left to do
-        git("fetch", "--quiet", "--force", "origin", "main", "+refs/tags/%s:refs/tags/%s" % (TAG, TAG)) \
-            if git("ls-remote", "origin", "refs/tags/" + TAG) else git("fetch", "--quiet", "origin", "main")
-        head = git("rev-parse", "origin/main")
+        git("fetch", "--quiet", "--force", "origin", "dev", "+refs/tags/%s:refs/tags/%s" % (TAG, TAG)) \
+            if git("ls-remote", "origin", "refs/tags/" + TAG) else git("fetch", "--quiet", "origin", "dev")
+        head = git("rev-parse", "origin/dev")
         if mode == "--check":
             report = check(head)
         else:
             try:
                 base = git("rev-parse", "refs/tags/" + TAG)
             except RuntimeError:
-                report = {"status": "blocked", "error": "tag %s missing; seed it at the main commit live matches" % TAG}
+                report = {"status": "blocked", "error": "tag %s missing; seed it at the dev commit live matches" % TAG}
                 print(json.dumps(report, indent=2))
                 return 2
             if base == head:
                 report = {"status": "up-to-date", "head": head}
             else:
-                report = sync(base, head, mode == "--accept")
+                report = lint(head)  # the sync runs before the PR to main, so no PR check has gated it yet
+                if report["status"] == "clean":
+                    report = sync(base, head, mode == "--accept")
     print(json.dumps(report, indent=2))
     return {"synced": 0, "up-to-date": 0, "clean": 0}.get(report["status"], 2)
 

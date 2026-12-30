@@ -6,8 +6,8 @@ Open this when a ticket under one of your roots needs a decision from the owner,
 
 1. Read the report on the ticket that waits: its `## BLOCKER` + `## OPTIONS`, or its verdict.
 2. Resolve the owner from the root (Workspace Context, **Tickets**).
-3. Post ONE top-level comment on the root (no `--parent`) in the `blocker-report` Escalation shape: the waiting ticket's key and title, what the owner must decide, the options with the same letters, and the owner's member mention. No agent mention. The hand-up reaches you as a mention on the child's own ticket, so your run is on that child and may open a new thread on the root. When a comment on the root itself started your run, the server rejects a new thread there: post the escalation as your reply under that comment and end it with `Add product-owner's mention to your reply.` in plain text.
-4. Flip the root `blocked` when nothing under it can move without the answer. Leave the waiting ticket as it is: `blocked`, with its agent.
+3. Flip the root `blocked` when nothing under it can move without the answer. Leave the waiting ticket as it is: `blocked`, with its agent.
+4. Post ONE question card on the root (no `--parent`) in the `blocker-report` Escalation shape, as the last command of the turn: its text holds the waiting ticket's key and title, what the owner must decide and the owner's member mention; its options are the waiting ticket's own, each `id` its letter. No agent mention. The hand-up reaches you as a mention on the child's own ticket, so your run is on that child and may open a new thread on the root. When a comment on the root itself started your run, the server rejects a new thread there: post the card under that comment (`--parent`).
 
 | What waits | Arrives as | Options |
 |---|---|---|
@@ -19,7 +19,7 @@ Open this when a ticket under one of your roots needs a decision from the owner,
 
 ## Act on the reply
 
-The owner replies in the escalation thread, and that wakes you. A reply posted top-level on the root wakes you too. Flip the root `in_progress`. Confirm the author is a member, the resolved owner. No letter, or one you cannot map: ask ONE question in the same thread and stop.
+The owner answers the card, and that wakes you: the answer names the option's letter. A typed reply under the card wakes you too, and so does a reply posted top-level on the root. Flip the root `in_progress`. Confirm the author is a member, the resolved owner. No letter, `- Not answered`, or an answer you cannot map: ask ONE new card in the same thread and stop.
 
 - **Spec gate.** A → flip `[S<num>]` `done` yourself. `Gate verdict` stays ESCALATED: a `done` `[S<num>]` at ESCALATED is a spec the owner accepted, and it is a passed gate. Go to Workflow C, and say in the FYI that the owner accepted the spec. B → revise the spec per the guidance, rerun the coverage self-check, then re-arm spec-reviewer (`in_progress --no-start`, then its mention, quoting and linking the reply). C → wait. D → cancel `[S<num>]` and the ticket.
 - **Standalone PR gate.** A → flip `[P<num>-1c]` `in_progress --no-start`, then ONE comment there with pr-reviewer's mention, quoting and linking the reply; it merges. B → flip `[P<num>-1]` `in_progress --no-start` and post the guidance there with its assignee's mention; on that `done`, re-arm `[P<num>-1c]` the same way. C → wait. D → ask the PR's author to close it (flip `[P<num>-1]` `in_progress --no-start`, then ONE comment there with its mention), cancel `[P<num>-1c]`, and close the root as the owner said.
@@ -42,4 +42,4 @@ When the ticket named is your own (the root, or a sub-issue you run), resume it 
 
 ## Your own questions on a sub-issue
 
-You run some sub-issues yourself: a bundle stage, or a sub-issue under someone else's root. A round, a preview, a bug confirmation or an FYI for one goes on the ROOT ticket too. Post it top-level there, opening with `<KEY> · <title>` of the sub-issue. For a round, a preview or a confirmation the sub-issue goes `blocked`; the requester answers in that thread, which wakes you: flip the sub-issue `in_progress` and continue there. An FYI changes no status.
+You run some sub-issues yourself: a bundle stage, or a sub-issue under someone else's root. A round, a preview or a bug confirmation for one is a question card on the ROOT ticket too, and an FYI is a plain top-level comment there. Each opens with `<KEY> · <title>` of the sub-issue. For a card the sub-issue goes `blocked` first; the requester's answer wakes you: flip the sub-issue `in_progress` and continue there. An FYI changes no status.

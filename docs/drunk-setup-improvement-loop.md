@@ -1,7 +1,7 @@
 # drunk setup improvement loop and live sync
 
 How the drunk workspace improves its own agents, skills and policies from
-recorded mistakes, and how a reviewed change reaches the live workspace.
+recorded mistakes, and how an approved change reaches the live workspace.
 The rule behind it is drunk Policy 03 statement 11
 (`export/drunk-workspace/docs/policies/03-source-control-branching.md`); the
 charter is in Policy 09 (**setup-steward**).
@@ -16,23 +16,22 @@ Interactive diagram: `.archify/workflow-setup-improvement-loop/setup-improvement
 ## The flow at a glance
 
 ```
- Monitor        Improve              Develop            Release              Sync to live
- ───────        ───────              ───────            ───────              ────────────
- agent runs ─▶  🔁 Weekly Setup  ─▶  setup-steward  ─▶  dev→main PR    ─▶   GitHub Action
- record gate    Retro (Mon 09:00     commits the fix    owner reviews        (push to main,
- verdicts,      SGT) files ≤3 fix    on dev, adds an    and merges           export/drunk-workspace/**)
- rounds and     issues in            entry to the one                         │ webhook
- failed runs    drunk-setup          open PR, issue                           ▼
-                                     goes blocked                       🔄 Drunk Live Sync
-                                                                        Mika runs
-                                                                        scripts/drunk-live-sync.py
-                                                                          │
-                                               tag live/drunk moves ◀─────┘
+ Monitor        Improve              Develop            Sync to live            Record
+ ───────        ───────              ───────            ────────────            ──────
+ agent runs ─▶  🔁 Weekly Setup  ─▶  setup-steward  ─▶  owner session     ─▶   dev→main PR
+ record gate    Retro (Mon 09:00     commits the fix    shows what changed      owner merges;
+ verdicts,      SGT) files ≤3 fix    on dev, adds an    since live/drunk,       the merge cuts
+ rounds and     issues in            entry to the one   asks the owner, then    a release and
+ failed runs    drunk-setup          open PR, issue     runs scripts/           pushes nothing
+                                     goes blocked       drunk-live-sync.py      live
+                                                          │
+                                 tag live/drunk moves ◀───┘
 ```
 
-`main` is what the live drunk workspace runs. The tag `live/drunk` marks the
-`main` commit that live matches. Nothing reaches live without the owner
-merging `main`.
+The tag `live/drunk` marks the `dev` commit that live matches. Nothing reaches
+live without the owner's yes in an owner session: the owner's own coding
+session in a clone of this repo, on the owner's `multica` login. No agent and
+no webhook pushes live. `main` is the record of what went live.
 
 <a href="../.archify/workflow-setup-gitflow/setup-gitflow.html">
   <img alt="multica-setup improvement loop git flow (drunk-workspace)" src="../output/gitflow-presentation/gitflow-archify-animation.gif">
@@ -44,15 +43,12 @@ Interactive diagram: `.archify/workflow-setup-gitflow/setup-gitflow.html`.
 
 | Part | Where | What it does |
 |---|---|---|
-| `drunk-setup` project | live workspace | Holds the retro, fix and sync issues. Led by the owner; only `baoduy/multica-setup` is attached, so the delivery pipeline never routes its issues. |
+| `drunk-setup` project | live workspace | Holds the retro and fix issues. Led by the owner; only `baoduy/multica-setup` is attached, so the delivery pipeline never routes its issues. |
 | `setup-steward` agent | `export/drunk-workspace/agents/setup-steward.*` | Runs the retro and delivers fixes. Claude Opus, `xhigh`, one run at a time (all fixes commit to `dev`). |
 | `🔁 Weekly Multica Setup Retro` autopilot | `autopilots/weekly-setup-retro.*` | Mondays 09:00 Asia/Singapore. Its description is the retro procedure. |
-| `🔄 Drunk Live Sync` autopilot | `autopilots/drunk-live-sync.*` | Webhook trigger. Assigns `Mika` to run the sync script and report. |
-| Sync script | `scripts/drunk-live-sync.py` | Pushes the changed resources, reads them back, moves the tag. |
+| Sync script | `scripts/drunk-live-sync.py` | Run by an owner session. Pushes the changed resources, reads them back, moves the tag. |
 | Health script | `scripts/setup-health.py` | The retro's six lens counts. Read-only. |
-| GitHub Action | `.github/workflows/drunk-live-sync.yml` | On a push to `main` touching `export/drunk-workspace/**`, POSTs to the webhook. |
-| Webhook secret | repo secret `MULTICA_DRUNK_SYNC_WEBHOOK` | The autopilot's webhook URL on `https://multica-api.st24.live`. |
-| Tag `live/drunk` | GitHub | The `main` commit live matches. Only the sync script moves it. |
+| Tag `live/drunk` | GitHub | The `dev` commit live matches. Only the sync script moves it. |
 
 ## 1. Monitor: what counts as a mistake
 
@@ -124,30 +120,27 @@ On each fix issue `setup-steward`:
 5. comments the SHA, PR and metric on the issue and sets it `blocked`
    (waiting on the owner).
 
-Owner sessions commit to `dev` too; their commits ride the same PR.
+Its commit is not live yet. It goes live with the next sync from an owner
+session. Owner sessions commit to `dev` too; their commits ride the same PR.
 
-## 4. Release: the owner's review
+## 4. Sync to live: the owner's yes
 
-The owner reviews the PR and merges it. The merge is the approval to go
-live.
+After a push to `dev`, an owner session shows what changed since the tag
+(`git log live/drunk..origin/dev`, and the diff under
+`export/drunk-workspace/`), which includes any `setup-steward` commit made
+since the last sync. It asks the owner. The yes is the approval to go live,
+and the session runs `python3 scripts/drunk-live-sync.py`.
 
-- **Prefer a merge commit.** A squash merge leaves `dev` diverged from `main`,
-  so the next PR shows old commits again. After a squash, merge `main` back
-  into `dev` (`git merge origin/main` on `dev`; no content changes).
-- **Close the fix issues yourself.** After the merge, set each `blocked` fix
-  issue in the PR `done`. The sync reads no issue key and touches no issue
-  but its own.
+- **Close the fix issues yourself.** Once a fix is live, set its `blocked`
+  issue `done`. The sync reads no issue key and touches no issue.
 - **Rework:** comment on the fix issue. `setup-steward` adds a commit on `dev`.
 - **Reject:** say so on the fix issue. `setup-steward` reverts its commit on
   `dev`, removes its PR entry and cancels the issue.
 
-## 5. Sync to live
+The script runs the bundle lint first and pushes nothing when it fails. It
+holds a lock, so overlapping runs wait and then find nothing to do.
 
-The Action calls the webhook, the autopilot creates a `Drunk Live Sync (date)`
-issue, and `Mika` runs the script in a fresh clone of `main`. The
-script holds a lock, so overlapping runs wait and then find nothing to do.
-
-It diffs `live/drunk..origin/main` under `export/drunk-workspace/` and handles
+It diffs `live/drunk..origin/dev` under `export/drunk-workspace/` and handles
 each changed file:
 
 | File | Result |
@@ -159,21 +152,24 @@ each changed file:
 | any agent, squad, project or autopilot `.json` that live already matches | `already_live`: counts as synced |
 | `docs/`, `README.md`, `manifest.json` | ignored (not live) |
 | an agent avatar file (`avatar_file` in its json) | `multica agent avatar`; read-back downloads the live image and compares bytes; the json `avatar_url` is then ignored |
-| anything else that differs from live: new or deleted resources, other agent or squad keys, triggers, labels, properties | `unsupported`: a manual step |
+| an agent, squad, project, autopilot or skill the commits removed from the bundle | retired (archived or deleted), then checked gone |
+| anything else that differs from live: new resources, other agent or squad keys, triggers, labels, properties | `unsupported`: a manual step |
 
 Outcomes:
 
-- **`synced`** (exit 0): every change is live. The tag moves and the sync
-  issue goes `done`. No other issue is touched.
-- **`up-to-date`** (exit 0): nothing to do; the sync issue goes `done`.
+- **`synced`** (exit 0): every change is live and the tag moves.
+- **`up-to-date`** (exit 0): nothing to do.
 - **`blocked`** (exit 2): something is unsupported or failed. The tag stays,
-  and the sync issue lists the manual steps. Apply them, reply `accept`, and
-  `Mika` re-runs with `--accept`, which moves the tag.
-- **error** (exit 1): the issue quotes the error.
+  and the report lists the manual steps. The session asks the owner, applies
+  them, and re-runs with `--accept`, which moves the tag.
+- **`lint-failed`** (exit 2): the bundle breaks a rule below. Nothing was
+  pushed.
+- **error** (exit 1): the report quotes the error.
 
-Mistakes the sync would hit are caught before merge: the `drunk bundle lint` workflow runs
-`python3 scripts/drunk-live-sync.py --lint` on every PR and `dev` push that touches the bundle,
-after `scripts/test_drunk_lint.py` proves each rule still fires.
+Mistakes the sync would hit are caught before it pushes: the sync runs the lint itself, and
+the `drunk bundle lint` workflow runs `python3 scripts/drunk-live-sync.py --lint` on every PR
+and `dev` push that touches the bundle, after `scripts/test_drunk_lint.py` proves each rule
+still fires.
 
 | Rule | Fails when |
 |---|---|
@@ -188,16 +184,24 @@ after `scripts/test_drunk_lint.py` proves each rule still fires.
 | L9 | the README model table lacks an agent, or its runtime, model or thinking differs from the agent file |
 | L10 | Policy 09's "Applies to" count word differs from the agents it lists, or names an agent not in the bundle |
 
+## 5. Record: the PR to `main`
+
+After the sync, the session opens the `dev`→`main` PR or updates the open one.
+The owner merges it. The merge cuts a release
+(`.github/workflows/release-on-main.yml`) and pushes nothing live.
+
+- **Prefer a merge commit.** A squash merge leaves `dev` diverged from `main`,
+  so the next PR shows old commits again. After a squash, merge `main` back
+  into `dev` (`git merge origin/main` on `dev`; no content changes).
+
 ## Owner runbook
 
 | Task | Command |
 |---|---|
-| Check main vs live without pushing | `python3 scripts/drunk-live-sync.py --check` |
-| Re-run the sync | `gh workflow run drunk-live-sync.yml --ref main`, or `multica autopilot trigger 701d6f5e-68dd-4d5b-b406-d1bdf6aa6cce` |
+| Check `dev` vs live without pushing | `python3 scripts/drunk-live-sync.py --check` |
+| Sync `dev` to live | In an owner session, after your yes: `python3 scripts/drunk-live-sync.py` |
 | Run the retro now | `multica autopilot trigger 2deb281e-87f0-4592-9e72-1960656e675b` |
-| Pause the loop | `multica autopilot update <id> --status paused` on either autopilot |
-| Rotate the webhook | `echo y \| multica autopilot trigger-rotate-url 701d6f5e-… <trigger-id>`, then `gh secret set MULTICA_DRUNK_SYNC_WEBHOOK` with `https://multica-api.st24.live` + the new `webhook_path`. Never paste the path anywhere else: it is the secret. |
-| Push live by hand from `dev` | Ask first (root `CLAUDE.md`). Get it into `main` in the next PR, or the next sync puts the `main` version back. Run `--check` afterwards. |
+| Pause the loop | `multica autopilot update 2deb281e-87f0-4592-9e72-1960656e675b --status paused` |
 
 ## Guardrails
 
@@ -206,14 +210,14 @@ after `scripts/test_drunk_lint.py` proves each rule still fires.
   `CLAUDE.md`.
 - No agent changes a gate bar, cap, weight or severity deduction; those go to
   the owner.
-- `Mika` runs the sync from the autopilot's description only, never
-  pushes a resource by hand, and uses `--accept` only on the owner's reply.
+- Only an owner session runs the sync, and only after the owner's yes. It
+  uses `--accept` only after the owner's yes to the manual steps.
 - The sync moves the tag only when every pushed file reads back equal.
 
 ## Limits
 
-- The Mac mini must be on: the Multica backend, the runtimes and the webhook
-  endpoint all run there.
-- New or deleted resources, triggers, labels and properties are still
-  manual steps, unless they are applied live before the merge. Agent avatars
+- The Mac mini must be on: the Multica backend and the runtimes run there.
+- A `setup-steward` fix waits on `dev` until the next owner session syncs it.
+- New resources, triggers, labels and properties are still manual steps,
+  unless they are applied live before the sync. Agent avatars
   are pushed from their `avatar_file`.

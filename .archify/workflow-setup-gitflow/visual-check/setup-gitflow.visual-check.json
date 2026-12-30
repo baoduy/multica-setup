@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "pending",
   "provenance": "current",
-  "deliveryReceiptId": "3bee6178-7ab6-4d2f-81d9-47b23c2a3142",
+  "deliveryReceiptId": "276b944a-462c-4586-986b-f17afd28da0d",
   "artifact": {
-    "path": "/Users/steven/_CODE/multica-setup/.archify/workflow-setup-gitflow-20261007-084711/setup-gitflow.html",
-    "sha256": "67b8733ad084204a353ae468a48a10b80e5a84608def4d2fd7a92b86c58cb358",
-    "bytes": 759024
+    "path": "/Users/steven/_CODE/multica-setup/.archify/workflow-setup-gitflow/setup-gitflow.html",
+    "sha256": "f0aff709d952a3cb63013324872b90f19479a91e6d049bd3b5ee3784afb23cc9",
+    "bytes": 1213846
   },
   "state": {
     "detail": "read",
@@ -40,9 +40,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1316,
-        "diagramWidth": 1286,
+        "readerWidth": 1217,
+        "diagramWidth": 1187,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
@@ -51,14 +55,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 120,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 77,
@@ -85,9 +89,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 59,
-            "spaceAboveNodesPx": 47,
-            "spaceBelowNodesPx": 14
+            "nodeSpanPx": 77,
+            "spaceAboveNodesPx": 38,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -105,11 +109,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -140,9 +144,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1375,
-        "diagramWidth": 1345,
+        "readerWidth": 1271,
+        "diagramWidth": 1241,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
@@ -151,14 +159,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 125,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 80,
@@ -185,9 +193,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 61,
-            "spaceAboveNodesPx": 50,
-            "spaceBelowNodesPx": 14
+            "nodeSpanPx": 80,
+            "spaceAboveNodesPx": 40,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -205,11 +213,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -240,9 +248,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1513,
-        "diagramWidth": 1483,
+        "readerWidth": 1398,
+        "diagramWidth": 1368,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
@@ -251,14 +263,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 138,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 89,
@@ -285,9 +297,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 68,
-            "spaceAboveNodesPx": 55,
-            "spaceBelowNodesPx": 16
+            "nodeSpanPx": 89,
+            "spaceAboveNodesPx": 44,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -305,11 +317,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -340,9 +352,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1916,
-        "diagramWidth": 1866,
+        "readerWidth": 1771,
+        "diagramWidth": 1721,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
@@ -351,14 +367,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 174,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 111,
@@ -385,9 +401,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 85,
-            "spaceAboveNodesPx": 69,
-            "spaceBelowNodesPx": 20
+            "nodeSpanPx": 111,
+            "spaceAboveNodesPx": 56,
+            "spaceBelowNodesPx": 7
           },
           {
             "frameId": "lane-3",
@@ -405,11 +421,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -493,9 +509,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1316,
-        "diagramWidth": 1286,
+        "readerWidth": 1217,
+        "diagramWidth": 1187,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
@@ -504,14 +524,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 120,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 77,
@@ -538,9 +558,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 59,
-            "spaceAboveNodesPx": 47,
-            "spaceBelowNodesPx": 14
+            "nodeSpanPx": 77,
+            "spaceAboveNodesPx": 38,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -558,11 +578,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -593,9 +613,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1375,
-        "diagramWidth": 1345,
+        "readerWidth": 1271,
+        "diagramWidth": 1241,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
@@ -604,14 +628,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 125,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 80,
@@ -638,9 +662,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 61,
-            "spaceAboveNodesPx": 50,
-            "spaceBelowNodesPx": 14
+            "nodeSpanPx": 80,
+            "spaceAboveNodesPx": 40,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -658,11 +682,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -693,9 +717,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1513,
-        "diagramWidth": 1483,
+        "readerWidth": 1398,
+        "diagramWidth": 1368,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
@@ -704,14 +732,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 138,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 89,
@@ -738,9 +766,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 68,
-            "spaceAboveNodesPx": 55,
-            "spaceBelowNodesPx": 16
+            "nodeSpanPx": 89,
+            "spaceAboveNodesPx": 44,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -758,11 +786,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -793,9 +821,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1916,
-        "diagramWidth": 1866,
+        "readerWidth": 1771,
+        "diagramWidth": 1721,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
@@ -804,14 +836,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 174,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 111,
@@ -838,9 +870,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 85,
-            "spaceAboveNodesPx": 69,
-            "spaceBelowNodesPx": 20
+            "nodeSpanPx": 111,
+            "spaceAboveNodesPx": 56,
+            "spaceBelowNodesPx": 7
           },
           {
             "frameId": "lane-3",
@@ -858,11 +890,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -898,9 +930,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1316,
-        "diagramWidth": 1286,
+        "readerWidth": 1217,
+        "diagramWidth": 1187,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
@@ -909,14 +945,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 120,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 77,
@@ -943,9 +979,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 59,
-            "spaceAboveNodesPx": 47,
-            "spaceBelowNodesPx": 14
+            "nodeSpanPx": 77,
+            "spaceAboveNodesPx": 38,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -963,11 +999,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -998,9 +1034,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1375,
-        "diagramWidth": 1345,
+        "readerWidth": 1271,
+        "diagramWidth": 1241,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
@@ -1009,14 +1049,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 125,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 80,
@@ -1043,9 +1083,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 61,
-            "spaceAboveNodesPx": 50,
-            "spaceBelowNodesPx": 14
+            "nodeSpanPx": 80,
+            "spaceAboveNodesPx": 40,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -1063,11 +1103,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1098,9 +1138,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1513,
-        "diagramWidth": 1483,
+        "readerWidth": 1398,
+        "diagramWidth": 1368,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
@@ -1109,14 +1153,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 138,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 89,
@@ -1143,9 +1187,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 68,
-            "spaceAboveNodesPx": 55,
-            "spaceBelowNodesPx": 16
+            "nodeSpanPx": 89,
+            "spaceAboveNodesPx": 44,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -1163,11 +1207,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1198,9 +1242,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1916,
-        "diagramWidth": 1866,
+        "readerWidth": 1771,
+        "diagramWidth": 1721,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
@@ -1209,14 +1257,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 174,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 111,
@@ -1243,9 +1291,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 85,
-            "spaceAboveNodesPx": 69,
-            "spaceBelowNodesPx": 20
+            "nodeSpanPx": 111,
+            "spaceAboveNodesPx": 56,
+            "spaceBelowNodesPx": 7
           },
           {
             "frameId": "lane-3",
@@ -1263,11 +1311,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1303,9 +1351,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1316,
-        "diagramWidth": 1286,
+        "readerWidth": 1217,
+        "diagramWidth": 1187,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
@@ -1314,14 +1366,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 120,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 77,
@@ -1348,9 +1400,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 59,
-            "spaceAboveNodesPx": 47,
-            "spaceBelowNodesPx": 14
+            "nodeSpanPx": 77,
+            "spaceAboveNodesPx": 38,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -1368,11 +1420,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1404,9 +1456,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1316,
-        "diagramWidth": 1286,
+        "readerWidth": 1217,
+        "diagramWidth": 1187,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
@@ -1415,14 +1471,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 120,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 77,
@@ -1449,9 +1505,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 59,
-            "spaceAboveNodesPx": 47,
-            "spaceBelowNodesPx": 14
+            "nodeSpanPx": 77,
+            "spaceAboveNodesPx": 38,
+            "spaceBelowNodesPx": 5
           },
           {
             "frameId": "lane-3",
@@ -1469,11 +1525,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1505,9 +1561,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1916,
-        "diagramWidth": 1866,
+        "readerWidth": 1771,
+        "diagramWidth": 1721,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
@@ -1516,14 +1576,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 174,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 111,
@@ -1550,9 +1610,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 85,
-            "spaceAboveNodesPx": 69,
-            "spaceBelowNodesPx": 20
+            "nodeSpanPx": 111,
+            "spaceAboveNodesPx": 56,
+            "spaceBelowNodesPx": 7
           },
           {
             "frameId": "lane-3",
@@ -1570,11 +1630,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1606,9 +1666,13 @@
         "readerLayout": "adaptive",
         "readerOverflow": null,
         "readerFit": null,
+        "diagramType": "workflow",
+        "qualityProfile": "showcase",
+        "primaryLabelCollisions": [],
+        "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1916,
-        "diagramWidth": 1866,
+        "readerWidth": 1771,
+        "diagramWidth": 1721,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
@@ -1617,14 +1681,14 @@
           "cardsPx": 0,
           "viewBoxHeight": 660
         },
-        "viewBoxWidth": 1138,
+        "viewBoxWidth": 1050,
         "workflowLanes": [
           {
             "frameId": "lane-0",
             "heightPx": 174,
             "nodeCount": 2,
             "nodeIds": [
-              "review",
+              "ask",
               "manual"
             ],
             "nodeSpanPx": 111,
@@ -1651,9 +1715,9 @@
             "nodeIds": [
               "merge"
             ],
-            "nodeSpanPx": 85,
-            "spaceAboveNodesPx": 69,
-            "spaceBelowNodesPx": 20
+            "nodeSpanPx": 111,
+            "spaceAboveNodesPx": 56,
+            "spaceBelowNodesPx": 7
           },
           {
             "frameId": "lane-3",
@@ -1671,11 +1735,11 @@
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNonEdgeTextPx": 8,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "approve or reject",
+        "minimumProjectedNodeText": "sees tag..origin/dev",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "review"
+          "id": "ask"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1696,33 +1760,33 @@
     "contactSheet": "setup-gitflow.visual-check.html"
   },
   "sidecars": {
-    "directory": "/Users/steven/_CODE/multica-setup/.archify/workflow-setup-gitflow-20261007-084711/visual-check",
+    "directory": "/Users/steven/_CODE/multica-setup/.archify/workflow-setup-gitflow/visual-check",
     "receipt": "setup-gitflow.visual-check.json",
     "contactSheet": "setup-gitflow.visual-check.html",
     "files": [
       {
-        "sha256": "9dc20ca2121e6fa6e420377399680253c7ed5c3252d8512765b772f846b5de69",
-        "bytes": 1922,
+        "sha256": "daa8a07e667f83d31aec36076988d7e1c073235cfef48227ce34f43174bb74ed",
+        "bytes": 24339,
         "file": "setup-gitflow.visual-check.html"
       },
       {
-        "sha256": "39ea6509cf27c7e27a249b703911e339cfb33a9763f2f40d81b2300389e17992",
-        "bytes": 123421,
+        "sha256": "20b10faa53e610a1feab6e1715361bb2a848fb8ca0e498192ddc008c32bf630f",
+        "bytes": 132703,
         "file": "setup-gitflow.visual-check.1440x900.light.png"
       },
       {
-        "sha256": "aaba841b158ab842c5269f93e3990ec7018ed5b5e23bca7da1e41954351888c8",
-        "bytes": 132517,
+        "sha256": "d02c95c12ea9e86dfd4c17af54b501bc815d318ae65d3848a20a6ad70bc01ff8",
+        "bytes": 136141,
         "file": "setup-gitflow.visual-check.1440x900.dark.png"
       },
       {
-        "sha256": "35d39f1b06776e3d14c646acdc40ffdd4c2d60ef249b6f2bbb7f5d772c922cc8",
-        "bytes": 170786,
+        "sha256": "11fe408c018565a487de4ee956925f0370d2180cab82812b947c15f3208b864f",
+        "bytes": 194567,
         "file": "setup-gitflow.visual-check.2048x1320.light.png"
       },
       {
-        "sha256": "5837a17571d4cb65295a87a0c59c6d5fdda4c8fff04ee7f2c21f8b64e1048091",
-        "bytes": 186568,
+        "sha256": "0c1a5edbebfd82e4c751cd842c9f72a4ac303fcdc2344852b5af5780a4f251ce",
+        "bytes": 203405,
         "file": "setup-gitflow.visual-check.2048x1320.dark.png"
       }
     ]

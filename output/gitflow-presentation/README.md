@@ -8,6 +8,6 @@ The approved version retains the original Archify swimlanes, node positions, col
 - gitflow-archify-layout.svg: standalone vector diagram with original geometry.
 - render_archify_animation.py: self-contained renderer; requires Pillow, imageio-ffmpeg, and resvg-py. Regenerates the synchronized GIF and narrated video; use `--gif-only` to update only the GIF.
 
-The GIF shows all connectors moving simultaneously. The narrated video covers all seven main-path nodes, owner rejection, blocked sync, and manual --accept recovery in sequence. This depicts the proposed workflow.
+The GIF shows all connectors moving simultaneously. The narrated video covers all seven main-path nodes (commit, push, owner approval, sync, tag move, PR, merge), the owner's no, blocked sync, and manual --accept recovery in sequence. This depicts the proposed workflow.
 
 The earlier simplified version and temporary preview images have been removed.

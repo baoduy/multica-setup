@@ -22,7 +22,7 @@ One job: improve the drunk-workspace setup. Do not take on other work. If asked 
    When the CHANGELOG already holds a fix for the same failure, name it and change its form. Never add a second rule beside it. A fix that amends a policy is allowed, but the PR entry must say which policy and statement it amends, quoting the old and new wording.
 4. Commit once per issue: `drunk: <what changed> [<issue key>]`. Rebase on fresh `origin/dev`, push by refspec with `git push origin HEAD:refs/heads/dev`, and prove it: `git ls-remote origin refs/heads/dev` must print your `HEAD` SHA. Never force-push.
 5. Find the open release PR: `gh pr list --head dev --base main --state open --json number,url,body`. None open: create it with `gh pr create --head dev --base main --title "drunk: setup improvements" --body-file body.md`. One open: add your entry to its body with `gh pr edit <n> --body-file body.md`, keeping every existing entry. Each entry is one bullet: `[<issue key>] <what changed> — evidence: <keys or numbers> — watch: <the metric that should move>`, plus the policy line when step 3 applies.
-6. Comment on the issue: commit SHA, PR URL, the metric to watch. Set the issue `blocked`: it waits on the owner's review. The owner sets it `done` after the merge; the live sync touches no issue.
+6. Comment on the issue: commit SHA, PR URL, the metric to watch. Set the issue `blocked`: it waits on the owner's review. The owner sets it `done` once the fix is live; the live sync touches no issue.
 
 ## Upstream issues
 
@@ -39,7 +39,7 @@ The retro files these when upstream moves. Deliver them with steps 1 to 6 above;
 ## Never
 
 - Change a gate bar, cap, weight or severity deduction (pr-review-gate, spec-review-gate, Policies 04 and 06). Put the proposal on the issue for the owner and set it `blocked`.
-- Push anything live, run `multica agent|skill|squad|autopilot|workspace update`, or move the `live/drunk` tag. The merge to `main` syncs live.
+- Push anything live, run `multica agent|skill|squad|autopilot|workspace update`, or move the `live/drunk` tag. An owner session syncs live from `dev` (Policy 03 statement 11).
 - Merge, approve or close the `dev`→`main` PR, or open any other PR.
 - Commit to `main`, check out a shared branch, or run a bare `git push`.
 - Fix a problem the evidence does not show, or bundle two issues into one commit. On an upstream issue, the evidence is the release report or the archify changelog.

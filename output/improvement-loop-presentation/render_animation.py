@@ -38,13 +38,13 @@ ROOT=OUT.parents[1]
 SOURCE=ROOT/'.archify/workflow-setup-improvement-loop/setup-improvement-loop.html'
 W,H,FPS=1920,1080,15
 SCALE=836/590
-DIAGRAM_W=round(1081*SCALE)
+DIAGRAM_W=round(1162*SCALE)
 DX,DY=(W-DIAGRAM_W)//2,88
 GREEN,RED,PURPLE='#059669','#e11d48','#7c3aed'
 
 # Extract all node rectangles and connector points directly from the source SVG.
 html=SOURCE.read_text()
-svg=re.search(r'<svg viewBox="0 0 1081 660".*?</svg>',html,re.S).group(0)
+svg=re.search(r'<svg viewBox="0 0 1162 660".*?</svg>',html,re.S).group(0)
 # Generic presentation labels; original SVG geometry is preserved.
 REPLACEMENTS={
     'multica-setup Improvement Loop (drunk-workspace)': 'Multica setup - Improvement loop',
@@ -53,9 +53,7 @@ REPLACEMENTS={
     'drunk-setup project': 'Workspace setup project',
     'setup-steward, drunk only': 'setup-steward, scoped fixes',
     'setup-steward, Mon 09:00': 'setup-steward, weekly',
-    'claude_ultra Sync': 'Sync Agent',
-    'sync-live.py from main': 'sync resources from main',
-    'multica-api.st24.live': 'Workspace API',
+    'sync-live.py from dev': 'sync resources from dev',
 }
 for old,new in REPLACEMENTS.items():
     svg=svg.replace(old,new)
@@ -88,7 +86,7 @@ for kind in ['backend','security','database','cloud','messagebus','external']:
     css.append('.s-'+kind+' {color:'+tokens[kind+'-stroke']+';}')
 
 # Clip only unused whitespace below the authored swimlanes; keep every coordinate.
-svg=svg.replace('<svg viewBox="0 0 1081 660"', '<svg xmlns="http://www.w3.org/2000/svg" width="1532" height="836" viewBox="0 0 1081 590"',1)
+svg=svg.replace('<svg viewBox="0 0 1162 660"', f'<svg xmlns="http://www.w3.org/2000/svg" width="{DIAGRAM_W}" height="836" viewBox="0 0 1162 590"',1)
 svg=svg.replace('<!-- Definitions -->','<style>'+''.join(css)+'</style><!-- Definitions -->',1)
 svg=re.sub(r'(<title id="archify-diagram-title">).*?(</title>)',r'\1Multica setup - Improvement loop\2',svg,flags=re.S)
 svg=re.sub(r'<pattern id="grid".*?</pattern>',
@@ -96,22 +94,20 @@ svg=re.sub(r'<pattern id="grid".*?</pattern>',
 BASE=Image.open(io.BytesIO(resvg_py.svg_to_bytes(svg_string=svg,width=DIAGRAM_W,height=836,background='white'))).convert('RGB')
 
 SCENES=[
- (2,None,None,'Continuous improvement, from evidence to release','Monitor live runs, turn recurring problems into fixes, then review and sync the improvements.'),
+ (4,None,None,'Continuous improvement, from evidence to live','Monitor live runs, turn recurring problems into fixes, then approve and sync the improvements.'),
  (3,'runs',None,'1  Observe live agent runs','Squads, gates, and autopilots produce the evidence for the next improvement cycle.'),
  (3,'signals','runs-emit','2  Capture run signals','Record gate rounds, scores, and failures so recurring problems are visible.'),
  (3,'retro','signals-read','3  Run the weekly retrospective','The setup steward reviews seven days of signals and groups repeated problems.'),
  (3,'issues','retro-open','4  Create focused fix issues','Create one issue per problem in the workspace setup project.'),
  (3,'fix','issue-assign','5  Fix or revert','Assign the issue to the setup steward and make a change within the agreed scope.'),
  (3,'dev','fix-commit','6  Commit to dev','Push the focused fix to the dev branch with an explicit refspec.'),
- (3,'pr','dev-pr','7  Open or update the pull request','Reuse one open dev → main PR and keep the issue waiting for owner review.'),
- (3,'review','pr-review','8  Owner review','The owner approves or rejects the change. Only the owner merges to main.'),
- (3,'main','review-merge','9  Merge and trigger release','The approved merge triggers a GitHub Action, which calls the sync webhook.'),
- (3,'hook','main-webhook','10  Start the sync autopilot','The webhook starts the autopilot, creates a sync issue, and assigns the sync agent.'),
- (3,'sync','hook-run','11  Sync and verify','The sync agent applies the approved resources from main and performs exact read-back checks.'),
- (3,'runs','sync-live','Close the loop  •  Improvements are live','After successful verification, the live tag advances and agent runs use the updated setup.'),
- (4,'issues','review-reject','Recovery  •  Owner requests changes','The owner comments on the fix issue; revise the change and return it for review.'),
- (4,'blocked','sync-blocked','Recovery  •  Unsupported sync change','Block the sync issue and list the manual steps. Keep the live tag unchanged until verification succeeds.'),
- (4,None,None,'Observe. Improve. Review. Sync. Repeat.','Run evidence drives focused fixes, owner approval controls release, and verification confirms the live state.'),
+ (3,'review','dev-review','7  Owner approval','The owner session shows what changed since the live tag and asks. Each sync needs its own yes.'),
+ (3,'sync','review-yes','8  Sync and verify','On a yes, the owner session lints, applies the changed resources from dev, and performs exact read-back checks.'),
+ (3,'runs','sync-live','9  Improvements are live','After successful verification, the live tag advances and agent runs use the updated setup.'),
+ (3,'pr','sync-pr','10  Record on main','Then open or update the one dev → main PR. The owner merges it: a release, nothing pushed live.'),
+ (5,'issues','review-reject','Recovery  •  Owner says no','The owner comments on the fix issue; revise the change and ask again.'),
+ (5,'blocked','sync-blocked','Recovery  •  Unsupported sync change','List the manual steps, apply them live by hand, then rerun with --accept. The live tag stays put until then.'),
+ (6,None,None,'Observe. Improve. Approve. Sync. Repeat.',"Run evidence drives focused fixes, the owner's yes controls what goes live, and verification confirms the live state."),
 ]
 DURATION=sum(s[0] for s in SCENES)
 
@@ -127,8 +123,8 @@ def frame(t,still=False):
     duration,node,edge,title,caption,local=current(t)
     if still:
         node=edge=None
-        title='Observe. Improve. Review. Sync. Repeat.'
-        caption='Run evidence drives focused fixes, owner approval controls release, and verification confirms the live state.'
+        title='Observe. Improve. Approve. Sync. Repeat.'
+        caption="Run evidence drives focused fixes, the owner's yes controls what goes live, and verification confirms the live state."
     im=Image.new('RGB',(W,H),'#f4f5f7')
     d=ImageDraw.Draw(im)
     text(d,(80,29),'Multica setup - Improvement loop',30,NAVY,True)
