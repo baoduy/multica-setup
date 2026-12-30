@@ -5,7 +5,8 @@ analyse first, local bundle first, ask before pushing live).
 
 ## Git
 
-- Commit and push straight to `dev` in this repo — no feature branch, no PR.
+- Commit and push straight to `dev` in this repo — no feature branch, no PR
+  into `dev`. The one `dev`→`main` PR comes after the live sync (see Live sync).
   This overrides the default "branch first when on the default branch" rule.
 - Before committing, sync with `origin/dev` (`git fetch` + rebase or
   fast-forward); never force-push `dev`.
@@ -26,18 +27,26 @@ analyse first, local bundle first, ask before pushing live).
 
 ## Live sync (drunk)
 
-- `main` is what the live drunk workspace runs. The tag `live/drunk` marks the
-  `main` commit live matches. A merge to `main` that touches
-  `export/drunk-workspace/` syncs live automatically (drunk Policy 03
-  statement 11): GitHub Action, then the `🔄 Drunk Live Sync` autopilot, then
-  `scripts/drunk-live-sync.py`. Merging is the owner's approval to push live.
-- Pushing live by hand from `dev` still needs the owner's yes first. Anything
-  pushed that way must reach `main` in the next PR, or the next sync puts the
-  `main` version back.
-- `python3 scripts/drunk-live-sync.py --check` reports drift between `main`
-  and live without pushing. Run it after a manual push.
-- `setup-steward` commits fixes to `dev` and maintains the one open
-  `dev`→`main` PR. Owner-session commits to `dev` ride the same PR.
+- Live follows `dev`, not `main` (drunk Policy 03 statement 11). The tag
+  `live/drunk` marks the `dev` commit live matches. No agent, webhook or merge
+  pushes live: only an owner session does, with `scripts/drunk-live-sync.py`.
+- After every push to `dev` that touches `export/drunk-workspace/`:
+  1. Show the owner what would go live: `git log --oneline live/drunk..origin/dev`
+     and the changed bundle files. The range includes every `setup-steward`
+     commit since the last sync. Read those diffs before you ask.
+  2. Ask the owner. Each sync needs its own yes. An earlier yes does not carry
+     over.
+  3. On a yes, run `python3 scripts/drunk-live-sync.py`. It lints, pushes, reads
+     back and moves the tag. On `blocked`, show the `unsupported` and `failed`
+     entries, ask before you apply a manual step, then re-run with `--accept`.
+  4. Run `python3 scripts/drunk-live-sync.py --check` and report what it lists.
+  5. Open the `dev`→`main` PR, or update the open one
+     (`gh pr list --head dev --base main --state open`). Keep every
+     `setup-steward` entry in its body. The owner merges it. The merge cuts a
+     release and pushes nothing live.
+- On a no, leave `dev` as pushed, open no PR, and say that live is behind `dev`.
+- `setup-steward` commits fixes to `dev` and adds its entry to the same PR. It
+  never pushes live, so its fixes wait for the next sync here.
 
 ## Scoring rubrics (review gates)
 
@@ -101,7 +110,7 @@ installed globally for Claude Code at `~/.claude/skills/archify`.
     ships them (v3.4.0 ships neither). It keeps the bundle-only `config.json`
     (the Multica import origin).
   - Live drops NUL bytes from skill files, so each raw NUL in an upstream
-    file becomes the escape `\u0000`. Lint L11 blocks the merge if one is
+    file becomes the escape `\u0000`. Lint L11 blocks the sync if one is
     left. v3.4.0 has none: `renderers/shared/diagnostics.mjs` uses the escape
     upstream.
   - Live caps a skill at 1 MB per file and 8 MB (8388608 bytes) of supporting

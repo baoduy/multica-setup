@@ -63,7 +63,7 @@ assigned to decides which briefing the leader follows.
 
 | Agent | Role | Entry |
 |---|---|---|
-| **Mika** | Chief of Staff: turns a human goal into a main ticket in the right project and routes it | Human conversation; also runs the live sync and monthly insights autopilots |
+| **Mika** | Chief of Staff: turns a human goal into a main ticket in the right project and routes it | Human conversation; also runs the monthly insights autopilot |
 | **devops** | CI/CD, build/publish automation, Helm charts (Workflow D) | product-owner, or a requester assigns it directly |
 | **docs-writer** | Library and API docs, only when a human asks (Workflow E) | product-owner, or a requester assigns it directly |
 | **service-architect** | Design of a new service before its first code (Workflow F) | product-owner only |
@@ -204,7 +204,6 @@ From `export/drunk-workspace/autopilots/*.json`:
 | 🔁 Hourly Run Recovery | hourly at :05 UTC | run-medic | active |
 | 🧽 Weekly Issues Hygiene Cleanup | Sun–Mon 09:00 SGT | issue-janitor | active |
 | 🔁 Weekly Multica Setup Retro | Mon 09:00 SGT | setup-steward | active |
-| 🔄 Drunk Live Sync | webhook (merge to `main`) | Mika | active |
 | 🚀 Monthly Architecture Review — DKNet + DKNet.Templates | 1st of month | arch-reviewer | active |
 | 🚀 Monthly Architecture Review — Pulumi repos | 4th of month | arch-reviewer | paused |
 | 🚀 Monthly NuGet Upgrade — DKNet | 15th of month | dev-leader | paused |
