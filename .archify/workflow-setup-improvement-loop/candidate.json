@@ -12,7 +12,7 @@
   "lanes": [
     {
       "id": "owner",
-      "label": "Owner (you)"
+      "label": "Owner + owner session"
     },
     {
       "id": "github",
@@ -48,15 +48,15 @@
       "toCol": 3
     },
     {
-      "id": "release",
-      "label": "Release",
+      "id": "approve",
+      "label": "Approve",
       "fromCol": 4,
       "toCol": 4,
       "variant": "security"
     },
     {
       "id": "sync",
-      "label": "Sync to live",
+      "label": "Sync + record",
       "fromCol": 5,
       "toCol": 5,
       "variant": "dashed"
@@ -69,11 +69,9 @@
     "issues",
     "fix",
     "dev",
-    "pr",
     "review",
-    "main",
-    "hook",
-    "sync"
+    "sync",
+    "pr"
   ],
   "nodes": [
     {
@@ -81,10 +79,20 @@
       "lane": "owner",
       "col": 4,
       "type": "security",
-      "label": "Owner Review",
-      "sublabel": "approve or reject PR",
-      "tag": "only human merge",
+      "label": "Owner Approval",
+      "sublabel": "sees tag..origin/dev",
+      "tag": "a yes per sync",
       "width": 140
+    },
+    {
+      "id": "sync",
+      "lane": "owner",
+      "col": 5,
+      "type": "backend",
+      "label": "Owner Session Sync",
+      "sublabel": "sync-live.py from dev",
+      "tag": "lint + read-back",
+      "width": 150
     },
     {
       "id": "dev",
@@ -98,20 +106,12 @@
     {
       "id": "pr",
       "lane": "github",
-      "col": 4,
+      "col": 5,
       "type": "backend",
       "label": "PR dev → main",
-      "sublabel": "one open PR, reused",
-      "width": 140
-    },
-    {
-      "id": "main",
-      "lane": "github",
-      "col": 5,
-      "type": "cloud",
-      "label": "main + GH Action",
-      "sublabel": "curl webhook (GH secret)",
-      "width": 150
+      "sublabel": "owner merges: release",
+      "width": 140,
+      "tag": "pushes nothing live"
     },
     {
       "id": "runs",
@@ -145,19 +145,10 @@
       "lane": "multica",
       "col": 4,
       "type": "security",
-      "label": "Sync Issue blocked",
-      "sublabel": "manual steps listed",
+      "label": "Manual Steps",
+      "sublabel": "applied live by hand",
+      "tag": "then --accept",
       "width": 140
-    },
-    {
-      "id": "hook",
-      "lane": "multica",
-      "col": 5,
-      "type": "messagebus",
-      "label": "Sync Autopilot",
-      "sublabel": "webhook trigger, issue",
-      "tag": "multica-api.st24.live",
-      "width": 150
     },
     {
       "id": "retro",
@@ -176,16 +167,6 @@
       "type": "backend",
       "label": "Fix or Revert",
       "sublabel": "setup-steward, drunk only",
-      "width": 150
-    },
-    {
-      "id": "sync",
-      "lane": "steward",
-      "col": 5,
-      "type": "backend",
-      "label": "Mika Sync",
-      "sublabel": "sync-live.py from main",
-      "tag": "byte-exact + read-back",
       "width": 150
     }
   ],
@@ -225,45 +206,25 @@
       "label": "push"
     },
     {
-      "id": "dev-pr",
+      "id": "dev-review",
       "from": "dev",
-      "to": "pr",
-      "label": "open / update"
-    },
-    {
-      "id": "pr-review",
-      "from": "pr",
       "to": "review",
-      "label": "issue blocked, waits"
+      "label": "diff shown, issue waits"
     },
     {
-      "id": "review-merge",
+      "id": "review-yes",
       "from": "review",
-      "to": "main",
-      "label": "approve + merge",
+      "to": "sync",
+      "label": "yes: run sync",
       "variant": "emphasis"
     },
     {
       "id": "review-reject",
       "from": "review",
       "to": "issues",
-      "label": "reject: comment",
+      "label": "no: comment",
       "variant": "security",
       "role": "error"
-    },
-    {
-      "id": "main-webhook",
-      "from": "main",
-      "to": "hook",
-      "label": "POST /api/webhooks/autopilots",
-      "variant": "emphasis"
-    },
-    {
-      "id": "hook-run",
-      "from": "hook",
-      "to": "sync",
-      "label": "assign + run",
-      "variant": "emphasis"
     },
     {
       "id": "sync-blocked",
@@ -279,7 +240,15 @@
       "to": "runs",
       "label": "pushed live, tag moved",
       "variant": "emphasis",
-      "role": "return"
+      "role": "return",
+      "fromSide": "top",
+      "toSide": "top"
+    },
+    {
+      "id": "sync-pr",
+      "from": "sync",
+      "to": "pr",
+      "label": "then open / update"
     }
   ],
   "cards": [
@@ -289,6 +258,7 @@
       "items": [
         "setup-steward edits export/drunk-workspace/ only",
         "Never changes gate bars, caps or weights: asks owner in an issue",
+        "No agent or webhook pushes live: only an owner session, on the owner's yes",
         "No agent merges main in this repo; only the owner"
       ]
     },
@@ -296,18 +266,18 @@
       "dot": "cyan",
       "title": "Sync contract",
       "items": [
-        "Action runs on push to main, paths export/drunk-workspace/**",
-        "Diff tag live/drunk..origin/main; push changed resources, read back",
+        "Owner session shows live/drunk..origin/dev and asks before each sync",
+        "Lint first; push changed resources byte-exact, read back",
         "Tag on GitHub moves only when all match; lock file serialises runs",
-        "JSON config, new/deleted resources, labels, properties: blocked + manual steps"
+        "New resources, triggers, labels, properties: blocked + manual steps"
       ]
     },
     {
       "dot": "amber",
-      "title": "Pending before build",
+      "title": "Record",
       "items": [
-        "Approve Policy 03 + Workspace Context setup-repo exception",
-        "Retro + fixes: new setup-steward, or Mika too (max 1 run)"
+        "PR dev → main opens after the sync; one open PR, reused",
+        "Merging main cuts a GitHub release and pushes nothing live"
       ]
     }
   ]

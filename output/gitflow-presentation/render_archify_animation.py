@@ -37,13 +37,14 @@ OUT=Path(__file__).resolve().parent
 ROOT=OUT.parents[1]
 SOURCE=ROOT/'.archify/workflow-setup-gitflow/setup-gitflow.html'
 W,H,FPS=1920,1080,15
-SCALE=1760/1138
-DX,DY=80,88
+SCALE=836/580
+DIAGRAM_W=round(1050*SCALE)
+DX,DY=(W-DIAGRAM_W)//2,88
 GREEN,RED,PURPLE='#059669','#e11d48','#7c3aed'
 
 # Extract all node rectangles and connector points directly from the source SVG.
 html=SOURCE.read_text()
-svg=re.search(r'<svg viewBox="0 0 1138 660".*?</svg>',html,re.S).group(0)
+svg=re.search(r'<svg viewBox="0 0 1050 660".*?</svg>',html,re.S).group(0)
 tree=ET.fromstring(svg)
 nodes={}
 edges={}
@@ -72,23 +73,23 @@ for kind in ['backend','security','database','cloud']:
     css.append('.s-'+kind+' {color:'+tokens[kind+'-stroke']+';}')
 
 # Clip only unused whitespace below the authored swimlanes; keep every coordinate.
-svg=svg.replace('<svg viewBox="0 0 1138 660"', '<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="836" viewBox="0 0 1138 540"',1)
+svg=svg.replace('<svg viewBox="0 0 1050 660"', f'<svg xmlns="http://www.w3.org/2000/svg" width="{DIAGRAM_W}" height="836" viewBox="0 0 1050 580"',1)
 svg=svg.replace('<!-- Definitions -->','<style>'+''.join(css)+'</style><!-- Definitions -->',1)
 svg=re.sub(r'(<title id="archify-diagram-title">).*?(</title>)',r'\1Multica setup - git flow\2',svg,flags=re.S)
 svg=re.sub(r'<pattern id="grid".*?</pattern>',
     '<pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".5" fill="#d9dee5"/></pattern>',svg,flags=re.S)
-BASE=Image.open(io.BytesIO(resvg_py.svg_to_bytes(svg_string=svg,width=1760,height=836,background='white'))).convert('RGB')
+BASE=Image.open(io.BytesIO(resvg_py.svg_to_bytes(svg_string=svg,width=DIAGRAM_W,height=836,background='white'))).convert('RGB')
 
 SCENES=[
- (3,None,None,'Git flow','Follow the original Archify layout: commit → review → release → sync to live.'),
- (4,'commit',None,'1  Fix Commit','The steward creates one focused commit per Fix Issue, scoped to the drunk bundle.'),
+ (3,None,None,'Git flow','Follow the original Archify layout: commit → owner approval → sync to live → record on main.'),
+ (4,'commit',None,'1  Fix Commit','One focused commit per Fix Issue, scoped to the drunk bundle.'),
  (4,'devtip','commit-push','2  Push to dev','Push HEAD:refs/heads/dev, then verify the remote tip with git ls-remote.'),
- (4,'pr','dev-pr','3  Open or update the PR','Reuse one open dev → main pull request and wait for the owner.'),
- (4,'review','pr-review','4  Owner Review','The owner approves or rejects. Only the owner can merge to main.'),
- (4,'merge','review-merge','5  Merge to main','The owner merges; the push triggers a GitHub Action and the sync run.'),
- (4,'diff','merge-sync','6  Sync and verify','Compare live/drunk..origin/main, apply the changes, then verify with lock + read-back checks.'),
- (4,'moved','diff-move','7  Move the verified live tag','Only when all read-back checks agree: move and push live/drunk to main.'),
- (5,'commit','review-reject','Recovery  •  Owner rejects','Return to Fix Commit, update the same PR, and request owner review again.'),
+ (4,'ask','dev-ask','3  Owner Approval','The owner session shows live/drunk..origin/dev and asks. Each sync needs its own yes.'),
+ (4,'diff','ask-sync','4  Sync and verify','On a yes: lint, compare live/drunk..origin/dev, apply the changes, then verify with lock + read-back checks.'),
+ (4,'moved','diff-move','5  Move the verified live tag','Only when all read-back checks agree: move and push live/drunk to the dev commit.'),
+ (4,'pr','moved-pr','6  Open or update the PR','After the sync, reuse the one open dev → main pull request.'),
+ (4,'merge','pr-merge','7  Merge to main','Only the owner merges. The merge cuts a release and pushes nothing live.'),
+ (5,'commit','ask-reject','Recovery  •  Owner says no','Return to Fix Commit, push to dev again, and ask the owner again.'),
  (5,'manual','diff-blocked','Recovery  •  Sync blocked','Unsupported changes require manual steps. The live/drunk tag stays put.'),
  (5,'moved','manual-accept','Recovery  •  Apply manual steps and retry','Rerun --accept after the manual steps; verify the result before advancing the tag.'),
  (4,None,None,'Owner approval. Verified sync. A traceable live state.','On any failure, the tag stays put so the next run retries the same commit range.'),
@@ -108,14 +109,14 @@ def frame(t,still=False):
     if still:
         node=edge=None
         title='Owner approval. Verified sync. A traceable live state.'
-        caption='The workflow preserves human merge control and moves the live tag only after verification.'
+        caption="Nothing goes live without the owner's yes, and the live tag moves only after verification."
     im=Image.new('RGB',(W,H),'#f4f5f7')
     d=ImageDraw.Draw(im)
     text(d,(80,29),'Multica setup - git flow',30,NAVY,True)
     im.paste(BASE,(DX,DY))
     d=ImageDraw.Draw(im)
     if node:
-        color=RED if edge in ['review-reject','diff-blocked'] else PURPLE if node=='moved' else GREEN
+        color=RED if edge in ['ask-reject','diff-blocked'] else PURPLE if node=='moved' else GREEN
         x,y,w,h=nodes[node]
         x,y,w,h=DX+x*SCALE,DY+y*SCALE,w*SCALE,h*SCALE
         # Outline sits outside the node and never obscures its labels.
@@ -160,7 +161,7 @@ def render_gif():
         canvas = background.copy()
         draw = ImageDraw.Draw(canvas)
         for edge_id, points in routes.items():
-            color = RED if edge_id in ('review-reject', 'diff-blocked', 'sync-blocked') else GREEN
+            color = RED if edge_id in ('ask-reject', 'diff-blocked') else GREEN
             dot_on_path(draw, points, progress, color, scale)
         if opacity < 1:
             canvas = Image.blend(background, canvas, opacity)
