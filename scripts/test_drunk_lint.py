@@ -89,3 +89,7 @@ if __name__ == "__main__":
     finally:
         sync.mjson = real
     print("ok agent instructions read with agent get")
+    # A squad's handoff mode is compared and pushed; a file without the key means the platform default.
+    assert sync.json_file_view("squad", '{"members": []}')["handoff_mode"] == "leader"
+    assert sync.squad_config_unsupported('{"handoff_mode": "leader"}', '{"handoff_mode": "direct"}') == []
+    print("ok squad handoff mode")
