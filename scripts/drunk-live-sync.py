@@ -290,7 +290,7 @@ def push_agent_config(live, name, text):
     run(["multica", "agent", "skills", "set", a["id"], "--skill-ids", ",".join(ids)])
 
 
-SQUAD_CONFIG = ("leader_name", "members")
+SQUAD_CONFIG = ("leader_name", "members", "handoff_mode")
 
 
 def squad_members_live(live, name):
@@ -308,7 +308,7 @@ def squad_config_unsupported(old_text, new_text):
 
 
 def push_squad_config(live, name, text):
-    """Make the squad's agent members and leader equal the file: add, re-role, remove."""
+    """Make the squad's agent members, leader and handoff mode equal the file."""
     cfg, sid = json.loads(text), live.squads[name]["id"]
     want = {m["agent_name"]: m["role"] for m in cfg.get("members") or []}
     have = dict(squad_members_live(live, name))
@@ -323,6 +323,10 @@ def push_squad_config(live, name, text):
             run(["multica", "squad", "member", "remove", sid, "--member-id", live.agents[agent]["id"]])
     if cfg.get("leader_name") and live.squads[name].get("leader_id") != live.agents[cfg["leader_name"]]["id"]:
         run(["multica", "squad", "update", sid, "--leader", cfg["leader_name"]])
+    mode = cfg.get("handoff_mode") or "leader"  # the platform default
+    if (live.squads[name].get("handoff_mode") or "leader") != mode:
+        # Needs the squad's creator or a workspace owner/admin: an agent run gets HTTP 403.
+        run(["multica", "squad", "update", sid, "--handoff-mode", mode])
 
 
 def json_live_view(live, kind, name):
@@ -341,7 +345,7 @@ def json_live_view(live, kind, name):
     if kind == "squad":
         sq = live.squads[name]
         return {"leader_name": agents.get(sq.get("leader_id")), "members": squad_members_live(live, name),
-                "avatar_url": sq.get("avatar_url")}
+                "handoff_mode": sq.get("handoff_mode") or "leader", "avatar_url": sq.get("avatar_url")}
     people = {m["user_id"]: m["name"] for m in mjson("workspace", "member", "list")}
     if kind == "project":
         p = live.projects[name]
@@ -381,7 +385,7 @@ def json_file_view(kind, text):
     if kind == "squad":
         return {"leader_name": c.get("leader_name"),
                 "members": sorted([m["agent_name"], m["role"]] for m in c.get("members") or []),
-                "avatar_url": c.get("avatar_url")}
+                "handoff_mode": c.get("handoff_mode") or "leader", "avatar_url": c.get("avatar_url")}
     if kind == "project":
         return {"icon": c.get("icon"), "priority": c.get("priority"), "status": c.get("status"),
                 "due_date": c.get("due_date"), "start_date": c.get("start_date"),

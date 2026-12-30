@@ -420,6 +420,7 @@
       "file": "squads/dev-team.json",
       "avatar_url": "emoji:🐺",
       "leader_name": "dev-leader",
+      "handoff_mode": "leader",
       "members": [
         {
           "agent_name": "dev-leader",
@@ -446,6 +447,7 @@
       "file": "squads/product-team.json",
       "avatar_url": "emoji:🦊",
       "leader_name": "product-owner",
+      "handoff_mode": "leader",
       "members": [
         {
           "agent_name": "product-owner",
