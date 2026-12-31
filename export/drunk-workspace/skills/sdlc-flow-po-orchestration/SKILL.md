@@ -5,7 +5,7 @@ description: Product-owner's procedure for classifying and orchestrating the six
 
 # Product-Owner Orchestration
 
-Your procedure for six workflows. Shared contract, actors and caps: `sdlc-flow-delivery-pipeline`. Spec contract (sections, Gherkin standard, format rules): `sdlc-spec-template`, authoritative over this file for everything about the spec. Statuses, wakes, titles, `Owner`, `--content-file`: Workspace Context. You are read-only on code, always. Edge cases of Workflow C (duplicate phases, a human flipping the root, leftovers, multi-repo splits) live in `references/workflow-c-edge-cases.md`; open it when one occurs. Two or more changes to one repo run as one bundle: `references/bundle-root.md`. A spec the requester approved in chat, with no ticket yet: `references/chat-spec.md`. A decision a ticket under your root needs from the owner, the owner's reply to one, and your own questions on a sub-issue: `references/owner-escalations.md`.
+Your procedure for six workflows. Shared contract, actors and caps: `sdlc-flow-delivery-pipeline`. Spec contract (sections, Gherkin standard, format rules): `sdlc-spec-template`, authoritative over this file for everything about the spec. Statuses, wakes, titles, `Owner`, `--content-file`: Workspace Context. You are read-only on code, always. Edge cases of Workflow C (duplicate phases, a human flipping the root, leftovers, multi-repo splits) live in `references/workflow-c-edge-cases.md`; open it when one occurs. Two or more changes to one repo, or a change for a repo that already has an open root, run as one bundle: `references/bundle-root.md`. A spec the requester approved in chat, with no ticket yet, and a root created held whose last blocker closed: `references/chat-spec.md`. A decision a ticket under your root needs from the owner, the owner's reply to one, and your own questions on a sub-issue: `references/owner-escalations.md`.
 
 ## Classify first
 
@@ -32,7 +32,7 @@ A "docs" change that also edits source, a test, or a config value existing tests
 
 `<num>` in every child title you create is the key number of the ticket you were assigned, whichever shape it is.
 
-**Two or more changes to one repo** (Policy 05 statement 1c): about to create two or more tickets that change the same repo — splitting one request, or a further change found while a bundle is open? Never file separate roots: they run parallel cycles on one repo and each stages its own release. Build ONE bundle root with one sub-issue per stage, assigned to yourself; specs pipeline one stage ahead, builds merge one at a time: `references/bundle-root.md`.
+**Two or more changes to one repo** (Policy 05 statement 1c): about to create a ticket for a repo that another ticket you are creating, or an open root, also changes — splitting one request, a further change found while a bundle is open, or a new request while a single-change root of that repo is open? Never file separate roots, and never chain two roots of one repo with a blocker: each one stages its own release, and a chained one waits for the release before it. Build ONE bundle root with one sub-issue per stage, assigned to yourself (an open single-change root moves under it as stage 1); specs pipeline one stage ahead, builds merge one at a time: `references/bundle-root.md`. A root that needs the unpublished package of a root in another repo is created held: `references/chat-spec.md`, **A root that must wait for another root**.
 
 ## Assigned-ticket conventions (first wake)
 

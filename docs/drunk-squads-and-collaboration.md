@@ -127,7 +127,9 @@ Interactive diagram: `.archify/workflow-feature-delivery/feature-delivery.html`.
 
 A sub-issue stops after step 5. Its parent releases all children once.
 Two or more changes to one repo become one bundle root with one sub-issue per
-stage (Policy 05 statement 1c).
+stage (Policy 05 statement 1c). A change for a repo that already has an open
+root joins it the same way; two roots of one repo are never chained with a
+blocker.
 
 ### Other workflows
 
