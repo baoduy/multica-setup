@@ -68,7 +68,7 @@ assigned to decides which briefing the leader follows.
 | **docs-writer** | Library and API docs, only when a human asks (Workflow E) | product-owner, or a requester assigns it directly |
 | **service-architect** | Design of a new service before its first code (Workflow F) | product-owner only |
 | **arch-reviewer** | Monthly architecture sweep; files findings, opens test/config-only enforcement PRs | Autopilot |
-| **run-medic** | Hourly escalation of stopped runs to the human owner, on the root ticket; never re-wakes | Autopilot |
+| **run-medic** | Hourly escalation of stopped runs to the human owner, on the root ticket; never re-wakes a stopped run; wakes a held root whose blocker wake never came, at most 3 times | Autopilot |
 | **issue-janitor** | Weekly status propagation and cleanup of cancelled issues | Autopilot |
 | **setup-steward** | Weekly retro of this setup; fixes land on `dev` of this repo | Autopilot (see [improvement loop](drunk-setup-improvement-loop.md)) |
 | **claude_ultra** | Platform assistant; never routed factory work | Human |

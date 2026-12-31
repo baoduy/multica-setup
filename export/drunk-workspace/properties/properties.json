@@ -95,5 +95,13 @@
     "icon": "flag",
     "archived": false,
     "options": []
+  },
+  {
+    "name": "Wake count",
+    "type": "number",
+    "description": "Times the hourly run-recovery autopilot has woken this held root after its blockers closed and no run started. At 3 the autopilot stops waking it and hands it to its human owner.",
+    "icon": "",
+    "archived": false,
+    "options": []
   }
 ]

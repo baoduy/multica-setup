@@ -596,7 +596,7 @@
   "labels_file": "labels/labels.json",
   "labels_count": 12,
   "properties_file": "properties/properties.json",
-  "properties_count": 8,
+  "properties_count": 9,
   "mcp_servers_file": null,
   "mcp_servers_count": 0,
   "workspace_file": "workspace/workspace.json"

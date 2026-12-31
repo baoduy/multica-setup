@@ -40,7 +40,7 @@ Create it held:
 - **No step 5.** Create no `[S<num>]`.
 - **Step 6** gives the root key, says that it is held and names the ticket it waits for.
 
-The close of the last blocker wakes you on the root. Read how each blocker ended: `multica issue get <KEY> --output json --fields status`.
+The close of the last blocker wakes you on the root. A comment from `run-medic` with your mention on this root is the same wake: the platform's did not come. Read how each blocker ended: `multica issue get <KEY> --output json --fields status`.
 
 - **All `done`.** Flip the root `in_progress`. Check the spec against what shipped. Where the description names something that shipped under another name or shape, correct it. A rule, a scope line or a contract value that no longer holds is ONE short round on the ticket (**After the ticket exists**). Then run step 5.
 - **One `cancelled`.** What the ticket waited for was never delivered. Flip the root `blocked`, then post ONE question card to the requester: build it without that ticket, change the scope, or cancel this ticket. Create no `[S<num>]` before the answer.
