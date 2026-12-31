@@ -70,10 +70,10 @@ REWORK:
 gh pr review $PR -R $R --request-changes --body "Automated review gate: score {SCORE}/10 — changes requested. Findings are in the PR comments and on the Review sub-task in Multica."
 ```
 
-**Self-authored fallback:** when `author.login == $SELF`, GitHub rejects BOTH `--approve` and `--request-changes`. Do not treat the rejection as a run failure: post the report comment only, and note in the Multica report that the vote was skipped (self-authored) — a skipped vote does NOT block the merge. The Multica rework comment on the implementer's Build sub-task carries the enforcement. Configuring a dedicated `GH_TOKEN` on this agent gives it its own identity and enables real votes — recheck `$SELF` every run rather than caching the limitation.
+**Self-authored fallback:** when `author.login == $SELF`, GitHub rejects BOTH `--approve` and `--request-changes`. Do not treat the rejection as a run failure: post the report comment only, and note in the Multica report that the vote was skipped (self-authored) — a skipped vote does NOT block the merge. The findings comment on your own Review sub-task carries the enforcement. Configuring a dedicated `GH_TOKEN` on this agent gives it its own identity and enables real votes — recheck `$SELF` every run rather than caching the limitation.
 
 ## Hard limits
 
 - The ONLY permitted merge is `gh pr merge` of the PR you scored APPROVED in this run, or the ESCALATED or design PR whose owner chose option A — never any other PR, never `--admin`, never auto-merge, never edit the PR base/branch. The only other GitHub writes are report comments, votes and the `release-review` label.
-- Never create GitHub issues — findings go to Multica sub-issues only.
+- Never create GitHub issues — findings stay in Multica, as comments on your own Review sub-task.
 - Never print tokens; if auth fails, stop and report per the blocked path in `references/multica-flow.md`.

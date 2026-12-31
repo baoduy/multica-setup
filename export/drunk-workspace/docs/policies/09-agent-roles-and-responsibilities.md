@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-09 |
-| **Version** | 1.59 |
+| **Version** | 1.60 |
 | **Status** | Active |
 | **Owner** | drunkcoding (workspace owner) |
 | **Applies to** | The fifteen chartered agents: `product-owner`, `spec-reviewer`, `service-architect`, `dev-leader`, `dev-backend`, `dev-frontend`, `pr-reviewer`, `devops`, `docs-writer`, `release-manager`, `arch-reviewer`, `issue-janitor`, `run-medic`, `Mika`, `setup-steward` |
@@ -116,7 +116,7 @@ member must know lives in its own instructions, its skills, or the sub-task desc
 | dev-leader | — | — | — | branch cut only (`leader-gitops`) | ONE cycle PR | — | — | `[D#-n]` sub-tasks |
 | dev-backend | ✅ (in cycle, outside a front-end app) | ✅ (test-first) | — | feature branch | — | — | — | none |
 | dev-frontend | ✅ (in cycle, inside a front-end app) | ✅ (test-first) | — | feature branch | — | — | — | none |
-| pr-reviewer | — | — | — | — | — | ✅ (scored APPROVED, or the owner's option A on an ESCALATED gate; a `design/<key>` PR only on the owner's option A) | — | none — reports out-of-scope defects to dev-leader, which files them to product-owner (rework = comment on the implementer's sub-task, no ticket) |
+| pr-reviewer | — | — | — | — | — | ✅ (scored APPROVED, or the owner's option A on an ESCALATED gate; a `design/<key>` PR only on the owner's option A) | — | none — reports out-of-scope defects to dev-leader, which files them to product-owner (rework = one findings comment on its own Review sub-task, no ticket) |
 | devops | — | chart `helm-unittest` only | ✅ | `chore/<key>` | ✅ (its own) | — | — | none |
 | docs-writer | — | — | — | `docs/<key>` | ✅ (its own) | — | — | none |
 | service-architect | — | — | — | `design/<key>` | ✅ (its own) | — | — | none |

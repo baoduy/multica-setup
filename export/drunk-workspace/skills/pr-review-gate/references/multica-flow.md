@@ -65,7 +65,7 @@ A draft PR, a late conflict because `dev` moved, or any other `gh pr merge` erro
 
 ### REWORK (score < bar, or any blocking finding)
 
-If `Gate round` ≥ `maxReworkRounds` (default 3) and the PR still fails the bar or carries a blocking finding: take the ESCALATE path below — never a fourth round, and never a run that ends without a verdict.
+If `Gate round` ≥ 3 and the PR still fails the bar or carries a blocking finding: take the ESCALATE path below — never a fourth round, and never a run that ends without a verdict.
 
 **No fix ticket, no comment on anyone else's ticket.** Rework is routed by the squad leader: you report on your own Review sub-task, the leader carries the findings to the implementer and brings the fix back to you.
 
