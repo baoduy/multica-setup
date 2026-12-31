@@ -5,7 +5,7 @@ Open this when the wake-up checklist finds a child that is `blocked`, failed, si
 ## Loop
 
 1. **Diagnose** the root-cause stage: the stuck sub-task itself, or an earlier stage whose deliverable is defective (missing branch, broken build, wrong artifact, wrong approved AT).
-2. **Loop back**: re-arm the root-cause sub-task — flip it `in_progress` (`multica issue status <id> in_progress --no-start`) whether it sits `blocked` or `done`, then ONE corrective comment carrying the assignee's mention: the exact defect, the evidence, and what "fixed" looks like. Flip first, mention last; its return to `done` wakes you to verify — the stage barrier, or its handoff line while a sibling at its stage or below is still `blocked`. Downstream stays `blocked`/`backlog`. A wrong approved AT is fixed by re-arming Acceptance tests and re-pinning `at_sha`, never by editing it in Build.
+2. **Loop back**: re-arm the root-cause sub-task — flip it `in_progress` (`multica issue status <id> in_progress --no-start`) whether it sits `blocked` or `done`, then ONE corrective comment carrying the assignee's mention: the exact defect, the evidence, and what "fixed" looks like. Flip first, mention last; its return to `done` wakes you to verify — the stage barrier, or its handoff line while any sibling is still `blocked`. Downstream stays `blocked`/`backlog`. A wrong approved AT is fixed by re-arming Acceptance tests and re-pinning `at_sha`, never by editing it in Build.
 3. **Resume forward** when it returns: verify the failure is actually resolved, then re-arm the stalled downstream sub-task (`in_progress --no-start` + assignee mention).
 4. **Escalate instead of spinning** after 2 failed fix attempts on one root cause, or when the cause is outside squad control (product decision, credentials, environment, scope): phase-ticket cycle → flip your phase ticket `blocked`, then ONE comment on it ending with product-owner's mention (no handoff line on its parent: product-owner may have to open a thread on the root, and a run that a comment on the root started cannot); root-ticket cycle → flip the root `blocked` and post ONE `## ESCALATION` question card on it with the owner's member mention (`blocker-report`), with no `--parent`. When a comment on the root itself started your run, the server rejects a new thread there: post the card under that comment (`--parent`). The stuck ticket stays with its agent. Never assign a ticket to a person (Policy 10 statement 8).
 
@@ -19,7 +19,7 @@ A `blocked` Review whose findings you have not yet routed (no `in_progress` impl
 
 ## Barrier frontier
 
-Stage N's barrier fires only when every sub-task at stage ≤ N is terminal. While Review sits `blocked` at stage 3, a fix or scope sub-task at stage 4 goes `done` and the barrier stays silent: that member posts its handoff line instead (Workspace Context). A member that forgot it leaves its `done` unseen until your next wake, so every wake acts on every child's state (checklist items 1–4), never only on the child the line names.
+Stage N's barrier fires only when every sub-task at stage ≤ N is terminal and a stage N+1 sub-task waits in `backlog`. While Review sits `blocked` at stage 3, a fix or scope sub-task at stage 4 goes `done` and the barrier stays silent, and so does a re-armed Build at stage 2: that member posts its handoff line instead (Workspace Context). A member that forgot it leaves its `done` unseen until your next wake, so every wake acts on every child's state (checklist items 1–4), never only on the child the line names.
 
 ## Duplicates
 
