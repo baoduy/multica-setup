@@ -118,7 +118,7 @@ Classify every finding by SCOPE first, and never by "did this PR introduce it":
 You never ask for a ticket for one.
 
 - Score below 8.5 or any `blocking` → REWORK (Verdict actions above): every open in-scope finding, `nit`s included, goes in the one findings comment.
-- Score ≥ 8.5 with zero `blocking` → merge. The open `nit`s and the one `important` the caps allow go in your report under `Merged with:` (`file:line` each) and are dropped. No polish round: it is retired (Policy 04 statement 13), and `Gate verdict` = POLISH is never pinned.
+- Score ≥ 8.5 with zero `blocking` → merge. The open `nit`s and the one `important` the caps allow go in your report under `Merged with:` (one line, `[severity] <rule-id or category> file:line` each) and are dropped; the weekly retro counts them by rule-id. No polish round: it is retired (Policy 04 statement 13), and `Gate verdict` = POLISH is never pinned.
 
 ### Out-of-scope leftovers — drop by default
 
@@ -129,7 +129,7 @@ Record them in `report.md` and in your terminal report, then **drop them**. File
 
 Then add ONE `## OUT-OF-SCOPE DEFECT (file separately)` section to your terminal report — at most one per review, consolidated by root cause; a red `dev` (`references/ci-red.md`) takes that place ahead of any other — with `file:line`, the observable failure, the reproduction, and the recommended fix. **You do not create it:** dev-leader files it as a `bug-report` ticket (title = the defect, never `Review follow-ups: …`) assigned to product-owner at `todo`, `Owner` set, after folding it into any open ticket that already covers the same root cause.
 
-Everything that does not clear the bar — comment wording, loose assertions, alignment, duplication suggestions, coverage of paths this diff never touched, architectural debt — is **dropped** to the monthly arch-review sweep. That loss is the deliberate trade.
+Everything that does not clear the bar — comment wording, loose assertions, alignment, duplication suggestions, coverage of paths this diff never touched, architectural debt — is **dropped**. The monthly arch-review sweep re-finds what matters in production code; it does not read tests, so test debt outside the diff is not tracked. That loss is the deliberate trade.
 
 State the outcome in your score announcement: `Merged with: none | <file:line list>` and `Leftovers: none | out-of-scope defect reported to dev-leader`.
 

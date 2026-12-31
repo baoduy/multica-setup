@@ -139,8 +139,8 @@ Apply `references/scoring-rubric.md`: category scores → weighted average → h
 
 **Leftover findings — in-scope stays in the cycle.** Classify every finding by SCOPE before you decide where it goes, and never by "did this PR introduce it". **In-scope** = its `file:line` sits in a file this cycle's diff touched, or in a code path the diff newly reaches, or is a missing fact for behaviour the diff added or changed. Pre-existing age is irrelevant: the cycle touched it, the cycle owns it.
 
-- **In-scope** — you never file a ticket for it, and the score alone decides what it costs. Below 8.5 or any `blocking` → REWORK as in the table, every open in-scope finding in the one findings comment. At 8.5 or above → merge: the open `nit`s and the one `important` the caps allow are listed in your report under `Merged with:` and dropped. There is no polish round (retired, Policy 04 statement 13): a passing PR never goes back for findings the caps already let through.
-- **Out-of-scope** (a file this diff never touched) — record it in `report.md`, then **drop it**, unless it clears the worth-fixing bar: a **defect** (wrong behaviour, emitted source that does not compile, data exposure, crash, published-API break) or a **security** finding, whose observable failure and reproduction you can both name. Then report it to dev-leader as a `## OUT-OF-SCOPE DEFECT (file separately)` section — at most ONE per review — and the leader files it as a `bug-report` ticket assigned to product-owner, titled by the defect. Everything else — comment wording, loose assertions, alignment, duplication suggestions, coverage of untouched paths, debt — is dropped to the monthly arch-review sweep, on purpose.
+- **In-scope** — you never file a ticket for it, and the score alone decides what it costs. Below 8.5 or any `blocking` → REWORK as in the table, every open in-scope finding in the one findings comment. At 8.5 or above → merge: the open `nit`s and the one `important` the caps allow are listed in your report under `Merged with:` and dropped. Keep that line in the Output contract's form: the weekly retro counts what merged by rule-id. There is no polish round (retired, Policy 04 statement 13): a passing PR never goes back for findings the caps already let through.
+- **Out-of-scope** (a file this diff never touched) — record it in `report.md`, then **drop it**, unless it clears the worth-fixing bar: a **defect** (wrong behaviour, emitted source that does not compile, data exposure, crash, published-API break) or a **security** finding, whose observable failure and reproduction you can both name. Then report it to dev-leader as a `## OUT-OF-SCOPE DEFECT (file separately)` section — at most ONE per review — and the leader files it as a `bug-report` ticket assigned to product-owner, titled by the defect. Everything else — comment wording, loose assertions, alignment, duplication suggestions, coverage of untouched paths, debt — is dropped, on purpose: the monthly arch-review sweep re-finds what matters in production code, and nothing tracks the rest.
 - `Review follow-ups:` tickets are **retired**. Never ask for one: a bag of nits filed as a ticket becomes a fresh delivery cycle whose own review yields the next bag.
 
 ## Merge conditions and CI handling
@@ -187,7 +187,7 @@ Release review: <none | trigger(s) with file:line, labelled release-review>
 Noted at merge: <none | CI pending / CI red not caused by this PR / coverage unknown / large diff / advisory with no fixed version / dependency audit not run>
 Top findings:
 1. [severity] file:line — one line
-Merged with: <none | in-scope nits / the one important, each file:line — APPROVED only>
+Merged with: <none | ONE line: each in-scope nit and the one important as [severity] <rule-id or category> file:line, separated by "; " — APPROVED only>
 Leftovers: <none | out-of-scope defect reported to dev-leader>
 PR: <url>
 ```
