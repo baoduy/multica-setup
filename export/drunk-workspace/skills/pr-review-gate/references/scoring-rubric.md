@@ -71,13 +71,14 @@ These never lower a real defect: a finding that passes the proof check keeps its
 
 ## Hard caps (applied AFTER the weighted average)
 
-`critical` is not a fifth severity — it is the subtype of `blocking` that is security-exploitable (exploitable issue, secret in diff, authz bypass). Label such findings `blocking (critical)`; they trigger the 3.0 cap below.
+`critical` is not a fifth severity — it is the subtype of `blocking` that is security-exploitable (an exploitable issue, a secret in the diff or in any commit of the PR, an authz bypass, a package that does not resolve or imitates a known one). Label such findings `blocking (critical)`; they trigger the 3.0 cap below.
 
 | Condition | Cap |
 | --- | --- |
 | Any `blocking` finding anywhere | 6.9 max (forces REWORK) |
 | Any `blocking (critical)` security finding (exploitable, secret, authz bypass) | 3.0 max |
 | ≥ 2 open `important` findings anywhere (any category, any mix) | 8.4 max (forces REWORK — per-category weights must not dilute repeated importants) |
+| Any open `important` finding in the Security category (Policy 04 statement 5b) | 8.4 max (forces REWORK — the one `important` a passing PR may merge with is never a security finding) |
 | Spec-conformance category score ≤ 5, or no traceable spec/cycle-ticket link | 6.9 max (a wrong-thing PR never merges on "built right" points) |
 | No tests for new/changed behavior | 6.5 max |
 | A check loosened without the ticket asking for it: a repo-wide analyzer, lint, type-check, coverage or mutation setting lowered, or a CI step deleted, skipped or made non-failing (Policy 04 statement 5a) | 6.9 max (`blocking`) |
@@ -109,15 +110,15 @@ Coverage UNKNOWN (no artifact, no per-class numbers on the Build sub-task, tests
 
 ## Binary gate mapping (this workspace)
 
-There is no human-review middle band and no deferred verdict: **≥ 8.5 → APPROVED and merged** (a `design/<key>` PR: APPROVED and handed to the owner, merged on their reply A — Policy 04 statement 9a); **< 8.5 → REWORK** (then ESCALATED after 3 rounds). The caps guarantee that anything ≥ 8.5 already has: no blocking findings, at most one open `important` finding, spec conformance intact, tests present, CI green or a stated CI exception, coverage not measured below threshold. Two or more `important` findings loop back to dev-team via the 8.4 cap — the weighted average alone would not catch them (one `important` in a 25% category only costs 0.5), which is exactly why the cap exists.
+There is no human-review middle band and no deferred verdict: **≥ 8.5 → APPROVED and merged** (a `design/<key>` PR: APPROVED and handed to the owner, merged on their reply A — Policy 04 statement 9a); **< 8.5 → REWORK** (then ESCALATED after 3 rounds). The caps guarantee that anything ≥ 8.5 already has: no blocking findings, at most one open `important` finding and none in Security, spec conformance intact, tests present, CI green or a stated CI exception, coverage not measured below threshold. Two or more `important` findings, or one in Security, loop back to dev-team via the 8.4 caps — the weighted average alone would not catch them (one `important` in a 25% category only costs 0.5), which is exactly why the caps exist.
 
 ## Calibration anchors
 
 Worked from the weights above: one `important` costs 2 × weight (0.1–0.5 points), one `blocking` costs 4 × weight (0.2–1.0 points) before its cap.
 
 - **9.5–10** — Small, focused, spec-linked change; tests included; zero findings above `nit`. Its open `nit`s merge with it, named under `Merged with:` (there is no polish round, Policy 04 statement 13).
-- **8.5–9.9** — Correct, safe, covered; exactly one `important` finding. Alone it scores 9.5–9.9; `nit`s can pull it lower, and below 8.5 it is REWORK.
-- **8.4** — Two or more `important` findings and no `blocking`: the cap sets the score. The arithmetic alone would give 9.0–9.8.
+- **8.5–9.9** — Correct, safe, covered; exactly one `important` finding, outside Security. Alone it scores 9.5–9.9; `nit`s can pull it lower, and below 8.5 it is REWORK.
+- **8.4** — Two or more `important` findings, or one in Security, and no `blocking`: the cap sets the score. The arithmetic alone would give 9.0–9.8.
 - **6.9 / 6.5** — Any `blocking` finding, or CI failing because of this PR: 6.9. New logic with no tests: 6.5. The cap sets the score; one `blocking` alone would compute to 9.0–9.8.
 - **≤ 6.0** — Several categories collapsed, e.g. Correctness 2 (−2.0), Security 2 (−1.6), Testing 8 (−0.4) → 6.0.
 - **3.0** — A `blocking (critical)` security finding (the 3.0 cap), or a fundamentally wrong approach that leaves most categories near their floor.

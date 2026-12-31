@@ -90,7 +90,7 @@ If `Gate round` ≥ `maxReworkRounds` (default 3) and the PR still fails the bar
 You never contact a person: no member mention, and your sub-task is never assigned to one (Policy 10 statement 9). The root's agent asks the owner on the root ticket.
 
 1. Post ONE comment on your own sub-task in the `blocker-report` Blocker shape, written to a file. `## BLOCKER`: PR URL, score, rounds used with the per-round history (score + what was and wasn't fixed), the open findings with `file:line`; **From:** the owner, named in plain words. `## OPTIONS`, recommendation first:
-   - **A — merge as-is.** The open findings ship to `dev`. Leave A out, and say why, when the diff holds a secret or a `blocking (critical)` finding.
+   - **A — merge as-is.** The open findings ship to `dev`. Leave A out, and say why, when the PR holds a `blocking (critical)` finding, a secret in any commit that is not yet rotated included.
    - **B — one more round, with the owner's guidance.** The owner says what to fix or accept; dev-leader routes it and you re-review once more.
    - **C — park.** No reply needed; the PR stays open and the cycle waits.
    - **D — close the PR.** dev-leader closes it and hands the work back to its parent's owner to re-scope or cancel.

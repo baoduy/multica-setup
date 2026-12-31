@@ -52,7 +52,12 @@ Record every finding with `file:line`, severity `blocking | important | nit | su
    - **On a design PR** (`design/<key>`, Workflow F) conformance is checked against the `[P<num>-1] Design` brief and `service-design-template`: a missing required file or diagram, any Mermaid block (no `erDiagram` exception here), or a diff outside `docs/architect/` is `blocking`; a claim about a neighbouring repo that CodeGraph contradicts is `blocking`, one with no evidence in the author's report is `important`. You check the design's completeness and truth, never re-decide its architecture — approving it is the owner's.
    - **Release numbering** (Policy 08 statement 12): a `(MAJOR)` marker in any commit title, PR title or merge-commit subject in the diff's history, a hand-edited version literal (`Directory.Build.props` `Version*`, `package.json` `version`), a major `Chart.yaml` `version` bump, or a hand-created tag/release is `blocking` (devops' patch/minor `Chart.yaml` bump on a chart PR is required, `HELM-DEL-002`) — the pipeline owns the number and the major is owner-only.
    - A breaking public-API change with no `(MINOR)` marker and no `Breaking` changelog entry is `blocking` too (`VER-REL-001`/`VER-REL-002`).
-2. **Security first.** Secrets/connection strings/API keys in diff; injection (SQL/command/XSS); authn/authz gaps (new `[AllowAnonymous]`, missing policy checks); unsafe deserialization; weak crypto; PII/PDPA exposure in logs; SSRF; path traversal; new dependencies from unknown sources; disabled certificate validation; `IHttpClientFactory` bypass.
+2. **Security first** (Policy 04 statement 5b). Load the stack's standard skill before this pass (the list is in pass 3) and cite its security rule-ids: `PULUMI-SEC-*`, `MCP-SEC-*`, `DOCKER-SEC-*`, `DKNET-AUTH-*`, and the secret and logging rules Policy 01 statement 9 names. Start from the mechanical security checks below, then read for:
+   - Secrets/connection strings/API keys in diff; injection (SQL/command/XSS); unsafe deserialization; weak crypto; SSRF; path traversal; disabled certificate validation; `IHttpClientFactory` bypass; new dependencies from unknown sources.
+   - Authn/authz gaps: a new `[AllowAnonymous]`, a missing policy check, a caller that can act on another user's or tenant's resource by passing its id, a request type that binds a field the caller must not set.
+   - PII/PDPA exposure in logs, responses or error messages; an input from outside with no size or count limit.
+   - **A security control the diff removes or relaxes** — a validation dropped, an authorization policy loosened, CORS widened, a transport, encryption or hashing setting lowered — is `blocking` unless the cycle ticket asks for it.
+   - An open `important` finding in this category caps the score at 8.4 (`references/scoring-rubric.md`): a security finding never merges under `Merged with:`.
 3. **Correctness — load the stack's own standard skill first** (`dotnet10-efcore10-standards` + `dknet-ddd-conventions` for .NET, `nodejs-typescript-standards` + `pulumi-azure-iac-standards` for TypeScript/Pulumi, `python-mcp-standards` for Python, `docker-image-standards` / `helm-k8s-conventions` for images and charts) and cite its rule-ids.
    - **TypeScript/Pulumi:** widening casts (`as any`, `as unknown as T`) without a justification comment, an unawaited `Promise` in a sync path, a swallowed `catch`, a secret or exposed `Output` in IaC, a builder change with no test under `pulumi.runtime.setMocks`.
    - **Python:** an unhinted signature, a raw exception message or raw error returned to an MCP client, a patch target that is not the import path the code under test uses.
@@ -93,6 +98,28 @@ grep -E '(^|/)(\.editorconfig|Directory\.Build\.(props|targets)|\.eslintrc[^/]*|
 
 A suppression with no reason on its line or the line above → `important`. For each config file listed, read its diff: a rule disabled or lowered in severity, a threshold lowered, a file or project added to a coverage exclusion (Policy 02 statement 1e), or a CI step deleted, skipped (`if: false`) or made non-failing (`continue-on-error: true`) → `blocking` unless the cycle ticket asks for that change (a Workflow D ticket naming it). Tightening a check, or a change that does not touch a rule, threshold or step, is not a finding.
 
+**Security checks — mechanical, every PR** (Policy 04 statement 5b). Run both before pass 2 and score what they show:
+
+```bash
+# Secrets: the added lines of EVERY commit, not only the final diff.
+for c in $(gh api --paginate "repos/$R/pulls/$PR/commits" -q '.[].sha'); do echo "commit $c"; gh api "repos/$R/commits/$c" -H 'Accept: application/vnd.github.diff'; done > .pr-review/$PR/commits.patch
+cat > .pr-review/$PR/secrets.re <<'EOF'
+^\+.*-----BEGIN [A-Z ]*PRIVATE KEY-----
+^\+.*(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22}|xox[baprs]-[A-Za-z0-9-]{10}|npm_[A-Za-z0-9]{36}|oy2[a-z0-9]{43})
+^\+.*(AccountKey|SharedAccessKey|SharedAccessSignature|sig)=[A-Za-z0-9%+/=]{20}
+^\+.*(Password|Pwd)=[^;"'{}$<> ]{6}
+^\+.*eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.
+^\+.*(api[_-]?key|secret|token|passw(or)?d)["']?[[:space:]]*[:=][[:space:]]*["'][^"'{}$<>[:space:]]{12,}["']
+EOF
+grep -niE -f .pr-review/$PR/secrets.re .pr-review/$PR/commits.patch
+# Dependencies: the package manifests the diff touches.
+grep -E '(^|/)(Directory\.Packages\.props|[^/]+\.(cs|fs)proj|package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|pyproject\.toml|requirements[^/]*\.txt|uv\.lock|poetry\.lock)$' .pr-review/$PR/files.txt
+```
+
+- **Secrets.** A hit is a lead, not a finding: read it. A placeholder, a documented test key or a value generated at run time is nothing. A real secret in any commit is `blocking (critical)`, even when a later commit removed it: the merge carries that commit into `dev`, and the push already exposed it. Deleting the line does not close the finding. It closes when the fix report quotes the owner's reply that the secret was rotated; the implementer raises that to its leader as a blocker.
+- **Dependencies.** Read the diff of each manifest listed. For a package the diff adds or bumps, run the stack's audit from the checkout: `dotnet list package --vulnerable --include-transitive`, `npm audit --omit=dev --audit-level=high` (`pnpm audit --prod --audit-level high`), or `pip-audit` where the host has it. A high or critical advisory is `blocking` on a package the diff adds, and on one it bumps when a fixed version exists; when none exists, state it under `Noted at merge`. An audit you could not run is stated as `Dependency audit: not run (<why>)`, never a silent pass.
+- **A package the diff adds is the one meant.** Resolve it on the official registry (`dotnet package search <id> --exact-match`, `npm view <name> time.created repository.url`, `pip index versions <name>`) and check its publisher and repository against the brief or the vendor's documentation. A name that does not resolve, a look-alike of a known package, or a package days old with no history is `blocking (critical)`: a model can invent or mistype a package name, and attackers register those names.
+
 If diff exceeds ~3,000 changed lines: review file-by-file in priority order (security-sensitive and public-API files first) and state which files got full review vs skim. Size alone never blocks the merge — it goes in the report.
 
 ## Phase 3 — Score
@@ -117,7 +144,7 @@ Apply `references/scoring-rubric.md`: category scores → weighted average → h
 
 ## Merge conditions and CI handling
 
-A PR merges when the score is ≥ 8.5 with zero `blocking` findings. The caps already guarantee what that means — no `blocking` finding (a secret, a `critical` security finding, a base other than `dev` are all `blocking`), at most one open `important`, tests present. Nothing else holds a passing PR back, and nothing sends it to a human.
+A PR merges when the score is ≥ 8.5 with zero `blocking` findings. The caps already guarantee what that means — no `blocking` finding (a secret, a `critical` security finding, a base other than `dev` are all `blocking`), at most one open `important` and none in Security, tests present. Nothing else holds a passing PR back, and nothing sends it to a human.
 
 - **CI still running.** Poll `gh pr checks` in the foreground every ~2 minutes, each call short, for up to 30 minutes in total. Still running after that → merge on score and state `CI: pending at merge (<check>)`. Never background the wait.
 - Read `references/ci-red.md` when any CI check on the PR head is still red after the first re-run.
@@ -128,7 +155,7 @@ A PR merges when the score is ≥ 8.5 with zero `blocking` findings. The caps al
 
 ## Release-review label
 
-Before merging, check the five triggers. When any applies, add the label and name the trigger(s) in the report and the score announcement; the owner then reviews the `dev`→`main` release that ships this PR (Policy 08 statement 2a).
+Before merging, check the five triggers. When any applies, add the label and name the trigger(s) in the report and the score announcement, each with the `file:line` that tripped it where it has one, so the owner knows where to look; the owner then reviews the `dev`→`main` release that ships this PR (Policy 08 statement 2a).
 
 | Trigger | Applies when the PR |
 |---|---|
@@ -153,8 +180,8 @@ Every run ends with score announcement on Multica side (a comment on your own re
 ```
 Score: X.X / 10  →  {APPROVED & MERGED | REWORK round N | ESCALATED (owner options) | MERGE_FAILED (to dev-leader) | OWNER_MERGED}
 Built right: X/10 · Right thing: X/10
-Release review: <none | trigger(s), labelled release-review>
-Noted at merge: <none | CI pending / CI red not caused by this PR / coverage unknown / large diff>
+Release review: <none | trigger(s) with file:line, labelled release-review>
+Noted at merge: <none | CI pending / CI red not caused by this PR / coverage unknown / large diff / advisory with no fixed version / dependency audit not run>
 Top findings:
 1. [severity] file:line — one line
 Merged with: <none | in-scope nits / the one important, each file:line — APPROVED only>

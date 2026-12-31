@@ -85,3 +85,6 @@ future scoring rubric in any workspace:
    `docs/policies/04-code-and-spec-review.md`,
    `docs/policies/06-requirements-and-spec.md`. Grep the whole bundle for the
    old value before calling a bar change done.
+8. **A security finding never rides along.** A gate that lets one `important`
+   merge with a passing PR needs a separate cap for security: one open security
+   `important` → 8.4. Otherwise a known weakness ships and is dropped.
