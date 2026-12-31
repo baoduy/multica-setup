@@ -25,6 +25,19 @@ Start each category at 10 and deduct:
 
 Floor each category at 1.
 
+## What each severity means
+
+A rule in `SKILL.md` or in this file that names a severity for a case wins. Every other finding takes the first row that fits:
+
+| Severity | The finding says | Examples |
+| --- | --- | --- |
+| `blocking` | The change is wrong or unsafe as it stands. | Wrong behaviour on a path a caller or a public entry point reaches; emitted source that does not compile; data or secret exposure; a published-API break; a diff that contradicts the spec's §3a contract, its §3b placement or an approved scenario. `blocking (critical)` is its security-exploitable subtype (Hard caps). |
+| `important` | The change works today and is one step from failing. | A defect that is provably unreachable today; a missing or weak test; a broken stack rule-id; an input class the brief's §6a names that the code neither handles nor proves; a comment or doc comment that contradicts the code beside it. |
+| `nit` | Worth one line. It changes no behaviour, no safety property and no test's strength. | Naming, layout, a redundant comment, a style point the analyzers do not enforce. |
+| `suggestion` / `praise` | No deduction. | An alternative worth a thought; something done well. |
+
+The developer's pre-review uses the same definitions (`sdlc-flow-squad-worker-playbook`, `references/pre-review.md`). Change them here first.
+
 ## Severity is impact, never novelty
 
 Severity comes from what a finding DOES, not from whether this PR introduced it. Emitted source that does not compile, wrong behaviour, data exposure or a published-API break is `blocking` — `important` only when it is provably unreachable today — even when it is pre-existing and even when the diff merely walks past it. "Not introduced by this PR" decides WHOSE cycle fixes it (the scope rule in `references/multica-flow.md`), never whether it is a defect. A 9.5 that ships with a known non-compiling emission path in a file the diff touched is a mis-scored review, not a clean one.

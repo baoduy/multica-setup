@@ -18,7 +18,7 @@ Stack skill(s): <from the brief's Standards row>. At-risk rule-ids: <from the br
 
 Report findings only, one line each: `[blocking|important|nit] file:line — what is wrong — what fixes it`.
 blocking = wrong behaviour, does not compile, data or secret exposure, a published API break, a contradiction of the brief's §5 contract or §3b placement.
-important = a missing or weak test, a broken standards rule-id, an unhandled input in the brief's §6a, a stale comment.
+important = a defect no caller can reach today, a missing or weak test, a broken standards rule-id, an unhandled input in the brief's §6a, a stale comment.
 nit = anything else worth one line. Never report style that the analyzers or the linter already enforce.
 Proof: a blocking or important correctness or security finding names the input or state that triggers it, the wrong outcome, and why existing guards do not stop it; a rule finding cites its rule. Neither → report it as nit or drop it. No findings is a valid answer; never add one to look thorough.
 
@@ -34,5 +34,7 @@ End with three lines: `Brief re-read: <n> edge cases named, <m> type-dispatch si
 ```
 
 ## What the gate does with it
+
+The severities in the prompt are the PR gate's (`pr-review-gate`, `references/scoring-rubric.md`, What each severity means). Change them there first, then here.
 
 pr-reviewer still reviews the whole PR on its own. Findings you declared in LEFT OPEN are not deductions. A `Pre-review` row that says `blocking` or `important` were fixed while the diff still holds them is `important` at the gate.
