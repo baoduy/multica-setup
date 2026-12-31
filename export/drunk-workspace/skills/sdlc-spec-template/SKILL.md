@@ -111,6 +111,7 @@ Business language · Real data ("treasury-ops", 100.00 SGD, never "a user") · I
 - Primary test: would this wording change if the implementation changed? If yes, fix it.
 - At most 6 steps per scenario. Happy path first, then refusals and edges. Use a Scenario Outline for variants of one rule instead of copies. No hard scenario count; around 10 is a warning sign to look for Outlines.
 - Third-person named actors, never "I". No UI mechanics, config keys, or member names.
+- A Security line that names a new trust boundary gets one scenario for its refused case: a caller without the right is refused, an invalid input is rejected. "No new attack surface" is never written when §3a adds an endpoint or a field holding personal data or a secret, or §3b adds an integration between repos.
 - Tag every scenario `@integration` (crosses a real boundary: database, HTTP, package) or `@unit`. The tags are the test-scope statement; there is no separate section. The third tag, `@stack`, marks a scenario only the running stack can show, on coverage-excluded wiring (Policy 02 §1e): the repo's coverage config on `dev` leaves the surface out, or a §4 `Test scope` decision names it. dev-team quotes its literal output instead of automating it. `@stack` on anything else is a waiver.
 - When the deliverable is a sample or demo, at least one scenario is observable from the running artefact, not only from its tests.
 - The Gherkin block is the only code block in the spec. The §3a tables are tables, not code blocks.
@@ -125,7 +126,7 @@ Testing is never optional and never negotiated at spec time, except by the ticke
 1. **Clear** — a non-engineer can act on §1 and read §2–§4 without a dictionary.
 2. **Correct** — every scenario traces to §1.
 3. **Complete** — every requirement in §3 has a scenario.
-4. **Secure** — the Security line is concrete.
+4. **Secure** — the Security line is concrete, and its refused case is a scenario.
 5. **Contract-complete** — every field and endpoint the change needs is in §3a with its type, length and attributes, and §4 names every repo touched.
 6. **Well-placed** — §3b puts the change in the repo that owns it, every new dependency points the way the stack's layering allows, and every public-surface break is declared.
 7. **Consistent** — no two statements in §3, §3a or §5 demand different results for the same input.
