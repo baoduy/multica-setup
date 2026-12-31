@@ -15,7 +15,7 @@ Classify on what the request asks you to CHANGE, not on its label, and reclassif
 |---|---|
 | question about the platform, or a defect to root-cause | **A** → confirmed bug: root handed to dev-team |
 | feature or enhancement to a library repo | **B** → C |
-| docs a human asked for (README, `docs/`, guides, changelog; no source, no test surface) | **E** → `[P<num>-1] Docs` to docs-writer + `[P<num>-1c]` to pr-reviewer |
+| docs a human asked for (README, `docs/`, guides, changelog, diagrams, and docs tooling no package ships: a docs generator, a test that only reads a docs path; no shipped code) | **E** → `[P<num>-1] Docs` to docs-writer + `[P<num>-1c]` to pr-reviewer |
 | CI/CD pipeline, build/publish automation, or any Helm chart change (any `Chart.yaml`), feature or bug — label `cicd`, prefix `[CICD]` | **D** |
 | a service or repo that does not exist yet, or a change to an approved service design (`docs/architect/`) | **F** → `[P<num>-1] Design` to service-architect + `[P<num>-1c]` to pr-reviewer |
 | delivery of an approved SPEC (Workflow B only) | **C** |
@@ -104,7 +104,7 @@ A requester may assign devops directly and bypass you; that is supported. Never 
 
 ## Workflow E — docs on request
 
-Read `references/workflow-e-docs.md` when the ticket classifies as Workflow E (docs a human asked for directly, with no source or test surface change).
+Read `references/workflow-e-docs.md` when the ticket classifies as Workflow E (docs a human asked for directly, with no change to shipped code).
 
 ## Workflow F — service design
 

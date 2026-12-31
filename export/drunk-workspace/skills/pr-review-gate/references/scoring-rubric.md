@@ -90,7 +90,7 @@ These never lower a real defect: a finding that passes the proof check keeps its
 | Coverage on changed lines measured BELOW threshold (default 80%) | 7.9 max (forces REWORK: the developer's bar is measurable and fixable) |
 | Docs-only / comment-only / typo-fix PR with green CI | floor of 9.0 (fast-path) |
 
-**Caps beat the floor.** The docs-only 9.0 floor applies only when no cap fired: a docs-only PR carrying a `blocking` finding is 6.9 max like any other.
+**Caps beat the floor.** The docs-only 9.0 floor applies only when no cap fired: a docs-only PR carrying a `blocking` finding is 6.9 max like any other. The floor serves a design PR and a comment-only or typo-fix PR: a docs-writer `docs/<key>` PR is never scored (`SKILL.md`, Docs PR).
 
 Coverage UNKNOWN (no artifact, no per-class numbers on the Build sub-task, tests not cheaply runnable) is NOT a cap and does not block the merge — state `Coverage: unknown (<why>)` in the report.
 

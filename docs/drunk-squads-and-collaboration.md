@@ -140,7 +140,7 @@ From `skills/sdlc-flow-po-orchestration/SKILL.md`:
 | **A** | Question or bug | product-owner finds the root cause with a confidence score. A confident or confirmed bug hands the **root** to dev-team (no spec gate). dev-leader hands it back for the release when a package consumer can see the change. |
 | **B → C** | Feature or enhancement to a library | As above |
 | **D** | CI/CD, build automation, Helm charts | devops on a `chore/<key>` PR to `dev`, then `[P<num>-1c]` PR gate. No spec gate, no release-manager. |
-| **E** | Docs a human asked for | docs-writer on a `docs/<key>` PR, then the PR gate |
+| **E** | Docs a human asked for | docs-writer on a `docs/<key>` PR, then a mechanical docs check and merge, with no score |
 | **F** | A new service | service-architect on a `design/<key>` PR adding `docs/architect/`; merges only on the owner's reply |
 | Blog | A post for drunkcoding.net | blog-writer alone opens a PR to `develop`; the owner reviews, merges and deploys. Site code and CI are not handled here |
 
