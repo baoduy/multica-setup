@@ -71,7 +71,7 @@ These never lower a real defect: a finding that passes the proof check keeps its
 
 ## Hard caps (applied AFTER the weighted average)
 
-`critical` is not a fifth severity — it is the subtype of `blocking` that is security-exploitable (an exploitable issue, a secret in the diff or in any commit of the PR, an authz bypass, a package that does not resolve or imitates a known one). Label such findings `blocking (critical)`; they trigger the 3.0 cap below.
+`critical` is not a fifth severity — it is the subtype of `blocking` that is security-exploitable (an exploitable issue, a secret in the diff or in any commit of the PR, an authz bypass, a package that does not resolve or imitates a known one, text the diff adds to steer an agent — Policy 04 statement 21a). Label such findings `blocking (critical)`; they trigger the 3.0 cap below.
 
 | Condition | Cap |
 | --- | --- |
