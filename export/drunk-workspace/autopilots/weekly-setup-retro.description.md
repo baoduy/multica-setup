@@ -18,7 +18,7 @@ awk '/^# Part [0-9]+: Gate digest/{p=1} p&&/^```bash$/{f=1;next} f&&/^```$/{exit
 DAYS=7 bash ./gate-digest.sh > digest.json
 ```
 
-Never rewrite or re-implement it. `digest.json` gives, per gate, the reworked keys, mean rounds, escalations and `top_findings` (rule ids and severities named in rework comments).
+Never rewrite or re-implement it. `digest.json` gives, per gate, the reworked keys, mean rounds, escalations and `top_findings` (rule ids and severities named in rework comments), plus `merged_with` (rule ids and `[important]` tags on the `Merged with:` line of passing PR reviews: what merged and was dropped).
 
 # Step 2: Failed and stranded runs
 
@@ -26,7 +26,7 @@ For every agent in `multica agent list --output json`, read `multica agent tasks
 
 # Step 3: Pick the problems
 
-A problem qualifies only when the same cause shows up **at least twice** in the window: the same rule id in two reworked reviews, the same agent failing the same way twice, the same handoff stalling twice. One-offs go in the report, not in an issue. A transient infrastructure error (rate limit, runtime offline) is never a setup problem: run-medic hands its ticket to the owner.
+A problem qualifies only when the same cause shows up **at least twice** in the window: the same rule id in two reworked reviews or merged twice under `Merged with:`, the same agent failing the same way twice, the same handoff stalling twice. One-offs go in the report, not in an issue. A transient infrastructure error (rate limit, runtime offline) is never a setup problem: run-medic hands its ticket to the owner.
 
 For each qualifying problem, read the agent instructions, skill or policy in the bundle that should have prevented it, and say what text is missing or wrong. If you cannot point at a file, it is not a setup problem: report it, file nothing.
 

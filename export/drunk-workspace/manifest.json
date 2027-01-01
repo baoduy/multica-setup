@@ -295,10 +295,17 @@
       "skill_names": [
         "blocker-report",
         "codegraph",
+        "dknet-ddd-conventions",
+        "docker-image-standards",
         "dotnet10-efcore10-standards",
+        "helm-k8s-conventions",
+        "nodejs-typescript-standards",
         "pr-review-gate",
+        "pulumi-azure-iac-standards",
+        "python-mcp-standards",
         "sdlc-flow-delivery-pipeline",
-        "sdlc-flow-squad-worker-playbook"
+        "sdlc-flow-squad-worker-playbook",
+        "service-design-template"
       ],
       "had_secrets": false
     },
@@ -596,7 +603,7 @@
   "labels_file": "labels/labels.json",
   "labels_count": 12,
   "properties_file": "properties/properties.json",
-  "properties_count": 8,
+  "properties_count": 9,
   "mcp_servers_file": null,
   "mcp_servers_count": 0,
   "workspace_file": "workspace/workspace.json"

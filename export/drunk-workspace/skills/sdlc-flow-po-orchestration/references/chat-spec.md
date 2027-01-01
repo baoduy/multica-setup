@@ -7,7 +7,7 @@ Open this when a requester talks to you in chat and no ticket holds the ask (Pol
 - Classify first (`SKILL.md`). Only a feature or enhancement (Workflow B) ends in the steps below. For any other workflow, say which one it is and ask whether to file the ticket.
 - Research as on a ticket: checkout, CodeGraph first. Cite `file:line` in your chat messages, never in the spec.
 - Ask every question in the chat, and show the preview there. Nothing is left for the ticket.
-- Two or more changes to one repo run as a bundle root (`bundle-root.md`). Each sub-issue's description opens with the preview the chat approved for that piece, headed `Preview approved in chat — <requester>, <date>`. That piece's run writes its spec from that preview and posts none.
+- Two or more changes to one repo run as a bundle root (`bundle-root.md`). So does a change for a repo that already has an open root: check for one before step 3 (`bundle-root.md`, **A change for a repo that already has an open root**). Each sub-issue's description opens with the preview the chat approved for that piece, headed `Preview approved in chat — <requester>, <date>`. That piece's run writes its spec from that preview and posts none.
 
 ## On the go-ahead (one run)
 
@@ -28,3 +28,19 @@ Open this when a requester talks to you in chat and no ticket holds the ask (Pol
 - The root's creator is you. The requester is its `Owner` property: mention that member in any later round, FYI or escalation.
 - A point found after the go-ahead (a gate finding that exposes a business question, a rule conflict, a second repo) is ONE short round on the ticket, about that point only (`multica-brainstorming` step 4).
 - **A test waiver cannot ride the chat.** Policy 02 statement 1f needs the owner's own reply in the ticket thread, and the spec gate checks for it. When the chat agreed a waiver: create the root as above but no `[S<num>]`, flip the root `blocked`, then post ONE question card on the root whose question names the surface and asks the owner to confirm the waiver there: `waive` or `test`, no recommendation. Add the §4 `Test waiver` line and open the gate when the owner's `waive` answer wakes you.
+
+## A root that must wait for another root
+
+Use this when the root you are about to create cannot start until another root closes: it needs that root's published package from another repo, or `bundle-root.md` leaves the two as separate roots of one repo. Two roots of one repo that you can bundle are never chained this way.
+
+Create it held:
+
+- **Step 3** with `--status todo --blocked-by <KEY>` in place of `--status in_progress` (the flag repeats, one per ticket still open). Keep `--no-start`. The blocker goes on the create call itself, never in a later update. Never use `backlog`: the platform holds the blocker's wake while a ticket is parked.
+- **Step 4**, then ONE hold comment with no mention: `Held until <KEY> is done (blocker registered). <one sentence: what this ticket needs from it>.`
+- **No step 5.** Create no `[S<num>]`.
+- **Step 6** gives the root key, says that it is held and names the ticket it waits for.
+
+The close of the last blocker wakes you on the root. A comment from `run-medic` with your mention on this root is the same wake: the platform's did not come. Read how each blocker ended: `multica issue get <KEY> --output json --fields status`.
+
+- **All `done`.** Flip the root `in_progress`. Check the spec against what shipped. Where the description names something that shipped under another name or shape, correct it. A rule, a scope line or a contract value that no longer holds is ONE short round on the ticket (**After the ticket exists**). Then run step 5.
+- **One `cancelled`.** What the ticket waited for was never delivered. Flip the root `blocked`, then post ONE question card to the requester: build it without that ticket, change the scope, or cancel this ticket. Create no `[S<num>]` before the answer.

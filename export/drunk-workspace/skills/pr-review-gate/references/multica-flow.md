@@ -8,7 +8,7 @@ Mention exactly ONE agent per comment — the one who must act.
 
 ## Standalone PR (`[P<num>-1c]`, product-team)
 
-A `[P<num>-1c] Review CI/CD PR`, `Review docs PR` or `Review design PR` gates devops' `chore/<key>`, docs-writer's `docs/<key>` or service-architect's `design/<key>` PR. Everything in this file applies with three substitutions: the leader is **product-owner** — every dev-leader hop and mention below goes to product-owner; the PR URL is in product-owner's promotion comment on your own sub-task; and the findings form ONE group for the PR's author (devops, docs-writer or service-architect), git/PR mechanics included. product-owner re-arms you the same way dev-leader does. A design PR never merges on score — see Design PR owner review below. A docs or design PR that adds or changes a runtime architecture diagram (`runtime.architecture.json`) is checked against its shape (Policy 05 statement 3a): archify `architecture`, 8–12 components, one primary path, the external dependencies and trust boundaries drawn, supporting detail in cards, and on a docs PR the repo-root README links `docs/diagrams/runtime.svg`. Each miss is `blocking` (owner's decision, 2026-09-30): one miss caps the PR at 6.9, whatever the docs-only floor.
+A `[P<num>-1c] Review CI/CD PR`, `Review docs PR` or `Review design PR` gates devops' `chore/<key>`, docs-writer's `docs/<key>` or service-architect's `design/<key>` PR. Everything in this file applies with three substitutions: the leader is **product-owner** — every dev-leader hop and mention below goes to product-owner; the PR URL is in product-owner's promotion comment on your own sub-task; and the findings form ONE group for the PR's author (devops, docs-writer or service-architect), git/PR mechanics included. product-owner re-arms you the same way dev-leader does. A design PR never merges on score — see Design PR owner review below. A `Review docs PR` is not scored at all: it takes the Docs PR check in `SKILL.md`, its APPROVED and REWORK actions are the ones below with `Gate score` left unset, and it has one rework round. A docs or design PR that adds or changes a runtime architecture diagram (`runtime.architecture.json`) is checked against its shape (Policy 05 statement 3a): archify `architecture`, 8–12 components, one primary path, the external dependencies and trust boundaries drawn, supporting detail in cards, and on a docs PR the repo-root README links `docs/diagrams/runtime.svg`. Each miss is `blocking` (owner's decision, 2026-09-30): on a design PR one miss caps the PR at 6.9, whatever the docs-only floor; on a docs PR it fails the Docs PR check.
 
 ## Round tracking (before anything else in pipeline mode)
 
@@ -65,7 +65,7 @@ A draft PR, a late conflict because `dev` moved, or any other `gh pr merge` erro
 
 ### REWORK (score < bar, or any blocking finding)
 
-If `Gate round` ≥ `maxReworkRounds` (default 3) and the PR still fails the bar or carries a blocking finding: take the ESCALATE path below — never a fourth round, and never a run that ends without a verdict.
+If `Gate round` ≥ 3 and the PR still fails the bar or carries a blocking finding: take the ESCALATE path below — never a fourth round, and never a run that ends without a verdict.
 
 **No fix ticket, no comment on anyone else's ticket.** Rework is routed by the squad leader: you report on your own Review sub-task, the leader carries the findings to the implementer and brings the fix back to you.
 
@@ -90,7 +90,7 @@ If `Gate round` ≥ `maxReworkRounds` (default 3) and the PR still fails the bar
 You never contact a person: no member mention, and your sub-task is never assigned to one (Policy 10 statement 9). The root's agent asks the owner on the root ticket.
 
 1. Post ONE comment on your own sub-task in the `blocker-report` Blocker shape, written to a file. `## BLOCKER`: PR URL, score, rounds used with the per-round history (score + what was and wasn't fixed), the open findings with `file:line`; **From:** the owner, named in plain words. `## OPTIONS`, recommendation first:
-   - **A — merge as-is.** The open findings ship to `dev`. Leave A out, and say why, when the diff holds a secret or a `blocking (critical)` finding.
+   - **A — merge as-is.** The open findings ship to `dev`. Leave A out, and say why, when the PR holds a `blocking (critical)` finding, a secret in any commit that is not yet rotated included.
    - **B — one more round, with the owner's guidance.** The owner says what to fix or accept; dev-leader routes it and you re-review once more.
    - **C — park.** No reply needed; the PR stays open and the cycle waits.
    - **D — close the PR.** dev-leader closes it and hands the work back to its parent's owner to re-scope or cancel.
@@ -118,7 +118,7 @@ Classify every finding by SCOPE first, and never by "did this PR introduce it":
 You never ask for a ticket for one.
 
 - Score below 8.5 or any `blocking` → REWORK (Verdict actions above): every open in-scope finding, `nit`s included, goes in the one findings comment.
-- Score ≥ 8.5 with zero `blocking` → merge. The open `nit`s and the one `important` the caps allow go in your report under `Merged with:` (`file:line` each) and are dropped. No polish round: it is retired (Policy 04 statement 13), and `Gate verdict` = POLISH is never pinned.
+- Score ≥ 8.5 with zero `blocking` → merge. The open `nit`s and the one `important` the caps allow go in your report under `Merged with:` (one line, `[severity] <rule-id or category> file:line` each) and are dropped; the weekly retro counts them by rule-id. No polish round: it is retired (Policy 04 statement 13), and `Gate verdict` = POLISH is never pinned.
 
 ### Out-of-scope leftovers — drop by default
 
@@ -127,9 +127,9 @@ Record them in `report.md` and in your terminal report, then **drop them**. File
 - it is a **defect** — wrong behaviour, emitted source that does not compile, data exposure, crash, or a break in a published API — or a **security** finding; **and**
 - you can name the observable failure AND its reproduction (measured, not inferred from reading).
 
-Then add ONE `## OUT-OF-SCOPE DEFECT (file separately)` section to your terminal report — at most one per review, consolidated by root cause — with `file:line`, the observable failure, the reproduction, and the recommended fix. **You do not create it:** dev-leader files it as a `bug-report` ticket (title = the defect, never `Review follow-ups: …`) assigned to product-owner at `todo`, `Owner` set, after folding it into any open ticket that already covers the same root cause.
+Then add ONE `## OUT-OF-SCOPE DEFECT (file separately)` section to your terminal report — at most one per review, consolidated by root cause; a red `dev` (`references/ci-red.md`) takes that place ahead of any other — with `file:line`, the observable failure, the reproduction, and the recommended fix. **You do not create it:** dev-leader files it as a `bug-report` ticket (title = the defect, never `Review follow-ups: …`) assigned to product-owner at `todo`, `Owner` set, after folding it into any open ticket that already covers the same root cause.
 
-Everything that does not clear the bar — comment wording, loose assertions, alignment, duplication suggestions, coverage of paths this diff never touched, architectural debt — is **dropped** to the monthly arch-review sweep. That loss is the deliberate trade.
+Everything that does not clear the bar — comment wording, loose assertions, alignment, duplication suggestions, coverage of paths this diff never touched, architectural debt — is **dropped**. The monthly arch-review sweep re-finds what matters in production code; it does not read tests, so test debt outside the diff is not tracked. That loss is the deliberate trade.
 
 State the outcome in your score announcement: `Merged with: none | <file:line list>` and `Leftovers: none | out-of-scope defect reported to dev-leader`.
 

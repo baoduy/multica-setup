@@ -68,7 +68,7 @@ assigned to decides which briefing the leader follows.
 | **docs-writer** | Library and API docs, only when a human asks (Workflow E) | product-owner, or a requester assigns it directly |
 | **service-architect** | Design of a new service before its first code (Workflow F) | product-owner only |
 | **arch-reviewer** | Monthly architecture sweep; files findings, opens test/config-only enforcement PRs | Autopilot |
-| **run-medic** | Hourly escalation of stopped runs to the human owner, on the root ticket; never re-wakes | Autopilot |
+| **run-medic** | Hourly escalation of stopped runs to the human owner, on the root ticket; never re-wakes a stopped run; wakes a held root whose blocker wake never came, at most 3 times | Autopilot |
 | **issue-janitor** | Weekly status propagation and cleanup of cancelled issues | Autopilot |
 | **setup-steward** | Weekly retro of this setup; fixes land on `dev` of this repo | Autopilot (see [improvement loop](drunk-setup-improvement-loop.md)) |
 | **claude_ultra** | Platform assistant; never routed factory work | Human |
@@ -127,7 +127,9 @@ Interactive diagram: `.archify/workflow-feature-delivery/feature-delivery.html`.
 
 A sub-issue stops after step 5. Its parent releases all children once.
 Two or more changes to one repo become one bundle root with one sub-issue per
-stage (Policy 05 statement 1c).
+stage (Policy 05 statement 1c). A change for a repo that already has an open
+root joins it the same way; two roots of one repo are never chained with a
+blocker.
 
 ### Other workflows
 
@@ -138,7 +140,7 @@ From `skills/sdlc-flow-po-orchestration/SKILL.md`:
 | **A** | Question or bug | product-owner finds the root cause with a confidence score. A confident or confirmed bug hands the **root** to dev-team (no spec gate). dev-leader hands it back for the release when a package consumer can see the change. |
 | **B → C** | Feature or enhancement to a library | As above |
 | **D** | CI/CD, build automation, Helm charts | devops on a `chore/<key>` PR to `dev`, then `[P<num>-1c]` PR gate. No spec gate, no release-manager. |
-| **E** | Docs a human asked for | docs-writer on a `docs/<key>` PR, then the PR gate |
+| **E** | Docs a human asked for | docs-writer on a `docs/<key>` PR, then a mechanical docs check and merge, with no score |
 | **F** | A new service | service-architect on a `design/<key>` PR adding `docs/architect/`; merges only on the owner's reply |
 | Blog | A post for drunkcoding.net | blog-writer alone opens a PR to `develop`; the owner reviews, merges and deploys. Site code and CI are not handled here |
 

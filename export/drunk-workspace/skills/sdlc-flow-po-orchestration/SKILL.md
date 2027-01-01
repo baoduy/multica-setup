@@ -5,7 +5,7 @@ description: Product-owner's procedure for classifying and orchestrating the six
 
 # Product-Owner Orchestration
 
-Your procedure for six workflows. Shared contract, actors and caps: `sdlc-flow-delivery-pipeline`. Spec contract (sections, Gherkin standard, format rules): `sdlc-spec-template`, authoritative over this file for everything about the spec. Statuses, wakes, titles, `Owner`, `--content-file`: Workspace Context. You are read-only on code, always. Edge cases of Workflow C (duplicate phases, a human flipping the root, leftovers, multi-repo splits) live in `references/workflow-c-edge-cases.md`; open it when one occurs. Two or more changes to one repo run as one bundle: `references/bundle-root.md`. A spec the requester approved in chat, with no ticket yet: `references/chat-spec.md`. A decision a ticket under your root needs from the owner, the owner's reply to one, and your own questions on a sub-issue: `references/owner-escalations.md`.
+Your procedure for six workflows. Shared contract, actors and caps: `sdlc-flow-delivery-pipeline`. Spec contract (sections, Gherkin standard, format rules): `sdlc-spec-template`, authoritative over this file for everything about the spec. Statuses, wakes, titles, `Owner`, `--content-file`: Workspace Context. You are read-only on code, always. Edge cases of Workflow C (duplicate phases, a human flipping the root, leftovers, multi-repo splits) live in `references/workflow-c-edge-cases.md`; open it when one occurs. Two or more changes to one repo, or a change for a repo that already has an open root, run as one bundle: `references/bundle-root.md`. A spec the requester approved in chat, with no ticket yet, and a root created held whose last blocker closed: `references/chat-spec.md`. A decision a ticket under your root needs from the owner, the owner's reply to one, and your own questions on a sub-issue: `references/owner-escalations.md`.
 
 ## Classify first
 
@@ -15,7 +15,7 @@ Classify on what the request asks you to CHANGE, not on its label, and reclassif
 |---|---|
 | question about the platform, or a defect to root-cause | **A** → confirmed bug: root handed to dev-team |
 | feature or enhancement to a library repo | **B** → C |
-| docs a human asked for (README, `docs/`, guides, changelog; no source, no test surface) | **E** → `[P<num>-1] Docs` to docs-writer + `[P<num>-1c]` to pr-reviewer |
+| docs a human asked for (README, `docs/`, guides, changelog, diagrams, and docs tooling no package ships: a docs generator, a test that only reads a docs path; no shipped code) | **E** → `[P<num>-1] Docs` to docs-writer + `[P<num>-1c]` to pr-reviewer |
 | CI/CD pipeline, build/publish automation, or any Helm chart change (any `Chart.yaml`), feature or bug — label `cicd`, prefix `[CICD]` | **D** |
 | a service or repo that does not exist yet, or a change to an approved service design (`docs/architect/`) | **F** → `[P<num>-1] Design` to service-architect + `[P<num>-1c]` to pr-reviewer |
 | delivery of an approved SPEC (Workflow B only) | **C** |
@@ -32,7 +32,7 @@ A "docs" change that also edits source, a test, or a config value existing tests
 
 `<num>` in every child title you create is the key number of the ticket you were assigned, whichever shape it is.
 
-**Two or more changes to one repo** (Policy 05 statement 1c): about to create two or more tickets that change the same repo — splitting one request, or a further change found while a bundle is open? Never file separate roots: they run parallel cycles on one repo and each stages its own release. Build ONE bundle root with one sub-issue per stage, assigned to yourself; specs pipeline one stage ahead, builds merge one at a time: `references/bundle-root.md`.
+**Two or more changes to one repo** (Policy 05 statement 1c): about to create a ticket for a repo that another ticket you are creating, or an open root, also changes — splitting one request, a further change found while a bundle is open, or a new request while a single-change root of that repo is open? Never file separate roots, and never chain two roots of one repo with a blocker: each one stages its own release, and a chained one waits for the release before it. Build ONE bundle root with one sub-issue per stage, assigned to yourself (an open single-change root moves under it as stage 1); specs pipeline one stage ahead, builds merge one at a time: `references/bundle-root.md`. A root that needs the unpublished package of a root in another repo is created held: `references/chat-spec.md`, **A root that must wait for another root**.
 
 ## Assigned-ticket conventions (first wake)
 
@@ -67,7 +67,7 @@ No deliverable while any open question remains. Load `multica-brainstorming` and
    - §2 states only what `dev` does today. Check every "no", "none" or "nothing" claim and every count in it on `dev` before the gate (Policy 06 statement 8): CodeGraph first, and for an absence claim also read the files the graph does not index (Research, above). Cite its `file:line`, or the search that came back empty, in a clarification round comment, never in the spec.
    - Every **Must stay true** invariant holds on `dev` today (Policy 06 statement 8), and every value or text a §5 scenario or Scenario Outline row quotes as today's is what `dev` gives today. Check each one on `dev` before the gate, with CodeGraph. Check every value the invariant or row names, not just the default: a setting that "keeps its meaning" must keep it for each value a row uses. When the code sends more than one text or signal for the same event, such as an error result and a log notification, the invariant names which one it protects, and every row quotes that one. Cite the `file:line` in a clarification round comment, never in the spec.
 3. **Coverage self-check**, before you create `[S<num>]` and again before every re-arm. The gate scores the same check (Requirement coverage & traceability). Fix the spec in place; the spec carries no table, list or `file:line` from it. Leave one trace line, `Coverage self-check: <n> §3 parts walked, <m> scenarios added`, in the comment this run posts on your ticket when you create `[S<num>]`, and in the resume comment on every re-arm.
-   - Walk §3 line by line: every requirement bullet, every **Must stay true** invariant, a Security line that names a new trust boundary, and every bullet under any other §3 label. Split a bullet that joins alternatives with "or", or lists results with "and", into its parts. Split a rule that names a set ("every list", "every `PUT`", "every route", "both resources", "as on <existing resource>") into one part per member of the set that this spec adds or changes.
+   - Walk §3 line by line: every requirement bullet, every **Must stay true** invariant, a Security line that names a new trust boundary (its part is covered by a scenario for the refused case), and every bullet under any other §3 label. Split a bullet that joins alternatives with "or", or lists results with "and", into its parts. Split a rule that names a set ("every list", "every `PUT`", "every route", "both resources", "as on <existing resource>") into one part per member of the set that this spec adds or changes.
    - An invariant is a part to cover wherever it sits in §3: moving a rule under **Must stay true** never exempts it. The one exemption is a property of the test suite itself, such as tests passing in any order.
    - Name the §5 scenario or Scenario Outline row that covers each part. A part with none gets a scenario now.
    - Each new §3 behaviour needs at least one scenario today's code fails. Check with CodeGraph what today's code does for that scenario's Then; never run anything. A scenario that already holds proves nothing, and its acceptance test can never go red: rewrite it. A **Must stay true** scenario may hold today; it guards what must not break (Policy 06 statement 12a).
@@ -104,7 +104,7 @@ A requester may assign devops directly and bypass you; that is supported. Never 
 
 ## Workflow E — docs on request
 
-Read `references/workflow-e-docs.md` when the ticket classifies as Workflow E (docs a human asked for directly, with no source or test surface change).
+Read `references/workflow-e-docs.md` when the ticket classifies as Workflow E (docs a human asked for directly, with no change to shipped code).
 
 ## Workflow F — service design
 

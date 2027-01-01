@@ -58,6 +58,12 @@ for id in $(jq -r 'select(.round > 0) | .id' rows.jsonl); do
   multica issue comment list "$id" --output json | jq -r '(if type == "array" then . else .comments end)[]?.content // empty' \
     | grep -oE '\b[A-Z][A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{3}\b|\[(blocking|important|blocker|major)\]' >> findings.txt || true
 done
+# Rule-ids and importants a passing PR merged with: the `Merged with:` line of its score announcement.
+: > merged.txt
+for id in $(jq -r 'select(.gate == "pr" and .verdict == "APPROVED") | .id' rows.jsonl); do
+  multica issue comment list "$id" --output json | jq -r '(if type == "array" then . else .comments end)[]?.content // empty' \
+    | grep -E '^Merged with:' | grep -oE '\b[A-Z][A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{3}\b|\[important\]' >> merged.txt || true
+done
 jq -s --arg since "$SINCE" '
   def stats: {count: length,
     by_verdict: (group_by(.verdict) | map({key: .[0].verdict, value: length}) | from_entries),
@@ -68,14 +74,17 @@ jq -s --arg since "$SINCE" '
     median_score: ([.[].score|select(.!=null)]|sort|if length>0 then .[length/2|floor] else null end),
     reworked_keys: [.[]|select(.round>0)|.key]};
   {since: $since, pr: ([.[]|select(.gate=="pr")]|stats), spec: ([.[]|select(.gate=="spec")]|stats)}' rows.jsonl > digest.json
-sort findings.txt | uniq -c | sort -rn | head -15 | awk '{print $2" "$1}' | jq -R -s 'split("\n")|map(select(length>0)|split(" ")|{(.[0]): (.[1]|tonumber)})|add // {}' > top-findings.json
-jq -s '.[0] + {top_findings: .[1]}' digest.json top-findings.json
+tally() { sort "$1" | uniq -c | sort -rn | head -15 | awk '{print $2" "$1}' | jq -R -s 'split("\n")|map(select(length>0)|split(" ")|{(.[0]): (.[1]|tonumber)})|add // {}'; }
+tally findings.txt > top-findings.json
+tally merged.txt > merged-with.json
+jq -s '.[0] + {top_findings: .[1], merged_with: .[2]}' digest.json top-findings.json merged-with.json
 ```
 
 2. If the script fails or prints no JSON, part 2 has failed. Keep the shortest decisive output line for the BLOCKER.
 3. From `digest.json` write the section, using only its numbers:
    - **PR gate** and **Spec gate**, one line each: reviews, first-pass rate (`first_pass` / `count`, as a percentage), reworked, mean rework rounds, escalated, median score, and the count per verdict.
    - **Most-cited in rework comments:** the `top_findings` entries as `id ×n`. The severity tags (`[blocking]`, `[major]` and the like) count every tagged finding in those comments; the rule-ids are the stack rules the gates cited most.
+   - **Merged with a passing PR:** the `merged_with` entries as `id ×n`: the findings that merged under `Merged with:` and were dropped.
    - **Reworked:** up to 10 `reworked_keys` per gate, newest first.
    - If last month's run of this autopilot posted a digest, put last month's first-pass rates beside this month's. Otherwise say `no earlier digest`.
 

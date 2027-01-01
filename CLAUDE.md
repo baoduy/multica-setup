@@ -61,6 +61,8 @@ or a future gate), enforce all of these — rationale in `README.md` here:
 - "Wrong thing" caps independently of "built right": spec-conformance failure
   or missing spec link → cap 6.9, regardless of code quality.
 - Caps beat floors; say so in the rubric.
+- A security finding never rides along: one open security `important` → cap below
+  the approve bar (PR gate: 8.4), even where one `important` may otherwise merge.
 - Never reference a severity the severity list doesn't define.
 - Calibration anchors (9.5 / 8.5 / 8.0 / 6.0 / 3.0 style) must agree with the
   deduction math — verify with arithmetic, not vibes.

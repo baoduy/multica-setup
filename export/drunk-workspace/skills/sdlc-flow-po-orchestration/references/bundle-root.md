@@ -1,6 +1,6 @@
 # Bundle root — same-repo changes, specs pipelined, builds one at a time
 
-Open this when you are about to create two or more tickets that change the same repo, or when a bundle root you built wakes you (Policy 05 statement 1c). A service is the repo that holds it. Changes to different repos stay separate roots.
+Open this when you are about to create two or more tickets that change the same repo, when a change arrives for a repo that already has an open root, or when a bundle root you built wakes you (Policy 05 statement 1c). A service is the repo that holds it. Changes to different repos stay separate roots.
 
 ## Build it
 
@@ -8,6 +8,23 @@ Open this when you are about to create two or more tickets that change the same 
 2. **Root.** The requester's ticket that holds the asks is the bundle root. With no such ticket (a chat request, after the requester said yes to creating one), create ONE root in the repo's project with a plain title, `Owner` set, assigned to yourself, `in_progress`. Either way, label and prefix it by the type of its main change, as at intake.
 3. **Sub-issues.** For each piece: `multica issue create --parent <root-id> --stage <n> --status <todo on stage 1, backlog after> --assignee-id <your agent id>`, same project, plain title, no labels, no `Owner` (the root carries it). Right after creating each one, remove the owner's subscription from it (Workspace Context, **A sub-issue never notifies a person**). Description: the piece as the requester stated it, the repo, the decisions already settled on the root (from a chat: the preview the chat approved for this piece, headed `Preview approved in chat — <requester>, <date>`, which that piece's run never posts again, `chat-spec.md`), and `Stage <n> of <root key>; a sub-issue: no release. Build barrier: [P<num>-1] Implementation starts only after stage <n-1> (<key>) is done with its PR merged into dev.` (stage 1 carries no barrier line). A piece's own run then asks only what is still open, and it asks on the bundle root, never on the sub-issue (`owner-escalations.md`).
 4. **Stage table.** Append `## Stages` (stage · sub-issue · workflow) to the root description, after the `Original request` comment (`multica-brainstorming`). Re-list children: exactly one sub-issue per stage.
+
+## A change for a repo that already has an open root
+
+Before you create a root, or on the first wake of a requester's ticket, look for an open root that changes the same repo: `multica issue list --project <project-id> --status backlog,todo,in_progress,in_review,blocked --limit 100 --output json --fields identifier,title,status,parent_issue_id,assignee_type,assignee_id`, the rows with no `parent_issue_id`. What you do depends on that root (`multica issue children <root-id> --output json`):
+
+- **It is a bundle root with no `[P<num>-2]`.** Add the change as its next stage (**Run it**, last bullet).
+- **Its `[P<num>-2]` exists.** The change is a separate root and starts now. No bundle, no blocker.
+- **It is a single change, assigned to you, with the same owner as the new change.** Make the two a bundle:
+  1. Create the bundle root as in **Build it** step 2: a plain title that covers both changes, the prefix and labels of the main one, `Owner` set to the open root's owner (Workspace Context, **Tickets**), assigned to yourself, `in_progress`, `--no-start`.
+  2. Move the open root under it: `multica issue update <open-root-id> --parent <bundle-root-id> --stage 1 --no-start`. Then make it a sub-issue: drop the prefix from its title, remove its labels (`multica issue label remove`) and its `Owner` (`multica issue property unset`), and remove the owner's subscription (Workspace Context, **A sub-issue never notifies a person**). Its description, its children and its status stay; a frozen spec is never edited. Post ONE comment on it, with no mention: `Moved under <bundle key> as stage 1. A sub-issue now: no release of its own; <bundle key> releases.`
+  3. Add the new change as stage 2, as in **Build it** step 3. From chat you create the sub-issue. A requester's ticket that holds the change is moved as in step 2, with `--stage 2`. Its status is `todo` when stage 1 already has its `[P<num>-1]` out of `backlog`, else `backlog`. At `todo`, wake it as a promotion does (**Run it**): ONE comment on it carrying your own mention. On a requester's ticket you are running, set `backlog` and end the run instead; stage 1 promotes it.
+  4. Write the `## Stages` table on the bundle root (**Build it** step 4). Post ONE comment there, with no mention: `Bundle: <open key> (stage 1) and <new key> (stage 2) change <repo>. One release after stage 2.`
+
+  A question card already open on the moved root stays there, and its answer still wakes you. Every later ask goes on the bundle root.
+- **It is assigned to dev-team, or its owner is another person.** Never move it. The change is a separate root held until that root closes: from chat, `chat-spec.md`, **A root that must wait for another root**; on a ticket run, add the blocker to the requester's ticket and post the hold comment (Workspace Context, **Holding a ticket for another ticket**).
+
+A requester who asks to start a change "after <KEY>" on the same repo gets the stage order: the build of a stage never starts before the stage before it has merged. Never put a blocker between two roots of one repo that you could have bundled.
 
 ## Run it
 
