@@ -126,8 +126,9 @@ Interactive diagram: `.archify/workflow-feature-delivery/feature-delivery.html`.
    publishes, and product-owner closes the root `done`.
 
 A sub-issue stops after step 5. Its parent releases all children once.
-Two or more changes to one repo become one bundle root with one sub-issue per
-stage (Policy 05 statement 1c). A change for a repo that already has an open
+Two or more changes to one repo become one bundle root (Policy 05 statement
+1c). Changes with no file in common share a stage and build in parallel; a
+change that must wait for another sits a stage later. A change for a repo that already has an open
 root joins it the same way; two roots of one repo are never chained with a
 blocker.
 
