@@ -22,7 +22,7 @@ compares every supported file on `dev` with live and pushes nothing.
 
 ## Layering (what an agent actually receives)
 
-- **Workspace Context** (`workspace/workspace.context.md`) — every run, every agent: statuses, wakes, ticket conventions, `Owner`, git rules, report shapes. Stated once here, cited elsewhere.
+- **Workspace Context** (`workspace/workspace.context.md`) — every run, every agent: statuses (one custom status, `waiting_input`, kept in the live status library, not in this bundle), wakes, ticket conventions, `Owner`, git rules, report shapes. Stated once here, cited elsewhere.
 - **Agent instructions** (`agents/*.md`) — identity, triggers, hard limits, the skills to load.
 - **Squad instructions** (`squads/*.md`) — injected into the squad leader's task, with a platform-generated roster (mention markdown + skills per member). Since Multica 0.13.0 a member receives them too, in a member brief, but only on a run on a ticket assigned to the squad itself. Members here run on their own sub-tasks, so only the leader reads them. Both squads run in `leader` handoff mode (`handoff_mode` in `squads/*.json`, pushed and compared by the live sync): the leader routes every hop (Policy 04 statement 10), and `direct` mode acts only on a run on a squad-assigned ticket.
 - **Skills** (`skills/*/SKILL.md` + `references/`) — written to the run's working directory as files; a skill costs tokens only when opened. Every-wake procedure lives in `SKILL.md`; rare paths live in `references/`.

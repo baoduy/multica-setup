@@ -3,24 +3,24 @@
 Every hour, find the tickets whose agent run stopped without finishing and hand each one to its human owner. A stuck ticket is the owner's to resolve, never automation's (Policy 05 statement 9d): this autopilot never retries or nudges a stopped run. Two classes are handed over the same way, and a third is woken first:
 
 - **A — the run was killed.** The task ended `failed`: an API error, the runtime going offline, the daemon restarting mid-task, or a permanent error such as a spend limit or context length.
-- **B — the run abandoned its turn.** The task ended `completed` with no error, but the ticket never reached `done` or `blocked`, typically because the agent ended its turn waiting on something it backgrounded.
+- **B — the run abandoned its turn.** The task ended `completed` with no error, but the ticket never reached `done`, `blocked` or `waiting_input`, typically because the agent ended its turn waiting on something it backgrounded.
 - **C — the blocker wake never came.** A root ticket was held by a blocker (Workspace Context, **Holding a ticket for another ticket**). Every blocker closed at least 30 minutes ago, and the ticket still shows no start: no sub-issue and no run. The platform owed its assignee a wake. You deliver it, at most 3 times per ticket. After that the ticket is handed over like A and B.
 
 # Context
 
-- **Audience** — each ticket's human owner (resolved per the Workspace Context, **Tickets**), and the workspace owner for an escalation. This autopilot runs in `run_only` mode and creates NO run issue: the `blocked` flip and the hand-off comment on the ticket's root are the record. A run that finds nothing stranded leaves no trace at all.
+- **Audience** — each ticket's human owner (resolved per the Workspace Context, **Tickets**), and the workspace owner for an escalation. This autopilot runs in `run_only` mode and creates NO run issue: the status flips and the hand-off comment on the ticket's root are the record. A run that finds nothing stranded leaves no trace at all.
 - **Scope** — every agent in this workspace, read at run time with `multica agent list --output json`, never hardcoded. Only a LEAF issue (no sub-issues) that is ASSIGNED TO AN AGENT, sits at `todo` or `in_progress`, has no task in flight and no open blocker is handed off. A ticket held by an open blocker (Workspace Context, **Holding a ticket for another ticket**) waits for that ticket, and the platform wakes its assignee when the blocker closes. An issue assigned to a member is already with a person; one assigned to a squad or to nobody has no agent run. Class C is narrower still: only a ROOT ticket (no parent) assigned to an agent. A ticket assigned to a squad and a ticket under a parent are never woken: a cycle belongs to its leader.
 - **Detection signal.** Issue status alone tells you nothing: a run that dies or gives up leaves the issue exactly as it was. The signal is the AGENT TASK joined against the issue (`multica agent tasks <agent-id> --output json`: `status`, `error`, `issue_id`, `created_at`, `completed_at`). Since Multica 0.17.3 an `agent tasks` row carries `result: null`, so the script reads a run's last output from `multica issue runs <issue-id> --output json`, the row whose `id` is the task's `id`. **Never filter class B on the wording of `result.output`**; the structural fact (task completed, leaf issue still open, no newer task) is the signal.
 - **Constraints**
   - **You never decide for the owner.** For a stopped run (A, B): no retry, no wake, no agent mention, no judgment on whether the error is transient. The owner reads the error and decides. The one wake you post is class C's (step 4a).
   - **Wake cap is 3 per ticket.** The counter is the `Wake count` property (number) on the ticket. You set it BEFORE you post the wake; when the set fails, post nothing. A ticket at 3 is never woken again: the script lists it for hand-off instead.
-  - **A hand-off ends the matter for this autopilot.** The ticket is then `blocked`, so the script drops it from every later sweep. Nothing else to record.
+  - **A hand-off ends the matter for this autopilot.** The ticket is then `blocked` (a root: `waiting_input`), so the script drops it from every later sweep. Nothing else to record.
   - Lookback is 6 hours. Ignore runs older than that.
   - **Blast-radius guard**: more than 3 tickets in one run, hand-offs and wakes together, means the detection logic is wrong, not that the platform melted. Hand off nothing, wake nothing and escalate instead (step 6). Steady state is zero or one.
   - No self-loop is possible: `run_only` tasks carry an empty `issue_id`, so they never appear as stranded work.
   - **The owner is asked on the ROOT ticket, and the answer must reach the root's agent** (Policy 10 statement 8). A stopped ticket is never assigned to a person. A stopped sub-ticket gets one park line from you (step 5), never the escalation. When a human later replies inside a thread, the backend wakes the agent that authored that thread's ROOT comment. Step 5's `--parent` exists for exactly that; do not simplify it away.
   - **`/note` opens every hand-off comment.** An agent's comment on a squad-assigned ticket, or on a sub-task under one, wakes the squad leader unless it carries an agent mention or opens with `/note`; a member mention does not stop that wake.
-  - Your only writes are the `blocked` flip, the park line on a stopped sub-ticket, the hand-off comment on the root, the class C wake comment with its `Wake count`, and the escalation issue of step 6. You never cancel, close or create work otherwise, and never touch code or branches.
+  - Your only writes are the `blocked` flip on a stopped sub-ticket, the `waiting_input` flip on the root, the park line on a stopped sub-ticket, the hand-off comment on the root, the class C wake comment with its `Wake count`, and the escalation issue of step 6. You never cancel, close or create work otherwise, and never touch code or branches.
 - **Inputs** — none; hourly schedule.
 
 # Steps
@@ -140,7 +140,7 @@ Every hour, find the tickets whose agent run stopped without finishing and hand 
 
 5. **Hand each ticket off.** For each row of `./candidates.json`. Immediately before each one, re-run `./detect.sh` with the step-1 run line, read its result as in step 1, and confirm the ticket is still listed: `jq -e --arg i <issue-id> 'any(.[]; .issue_id == $i)' ./candidates.json`. A non-zero exit means something moved it while you worked: skip it silently. Then:
 
-   a. Park it: `multica issue status <issue-id> blocked`. It stays assigned to its agent. If that fails, post no comment: the sweep is partial; go on with the next ticket and end at step 6.
+   a. Park it: a sub-ticket with `multica issue status <issue-id> blocked`, a root with `multica issue status <issue-id> waiting_input --no-start`. It stays assigned to its agent. If that fails, post no comment: the sweep is partial; go on with the next ticket and end at step 6.
 
    b. Find where to attach, on the ROOT: `multica issue comment list <root-id> --roots-only --output json | jq -r --arg a <root agent id> '[(if type == "array" then . else .comments end)[] | select(.author_type == "agent" and .author_id == $a)] | sort_by(.created_at) | last | .id // empty'`. It prints the newest thread root the root's agent wrote. Post the hand-off as a reply to it: `multica issue comment add <root-id> --content-file <path> --parent <that-comment-id>` (the file inside your working directory, never `/tmp`). When it prints nothing, or the root has no agent, post without `--parent`. The body:
 
@@ -151,7 +151,7 @@ Every hour, find the tickets whose agent run stopped without finishing and hand 
    **Ticket:** <identifier> · <title>
    **Needs:** your decision. <A or B: The <agent_name> run on this ticket stopped and nothing has picked it up since (Policy 05 statement 9d). Nothing was retried. | C: Every ticket this one waited for has closed. <assignee_name> was woken 3 times and the ticket has still not started (Policy 05 statement 9d).>
    **Because:** class <A: run failed | B: run ended with the ticket still <status> | C: blockers closed, 3 wakes, no start> at <completed_at, or created_at for a failed run> UTC. Last error or output: `<the row's error for class A, its output for class B or C; first 200 chars>`
-   **Details:** <identifier> stays assigned to <assignee_name> and is now `blocked`.
+   **Details:** <identifier> stays assigned to <assignee_name> and is now `<blocked, or waiting_input when it is the root>`.
    **For:** <member link for the owner>
 
    ## OPTIONS
@@ -167,9 +167,9 @@ Every hour, find the tickets whose agent run stopped without finishing and hand 
 
    The closing sentence, posted with `--parent`: `Your reply wakes <root agent name>, which carries it out.` Posted without `--parent`: `Add the mention of <root agent name, or <assignee_name> when the root has no agent> to your reply; a plain reply here wakes nobody who can act.` Write that name as plain text. Never put an agent link in the comment: that would wake an agent, and you never wake one.
 
-   c. When the stopped ticket is not the root, leave the park line on it, so its leader does not re-arm it before the owner has answered: `multica issue comment add <issue-id> --content "/note Parked by run recovery: the run on this ticket stopped. The owner decides on <root identifier>. Do not re-arm it before that reply."`. No mention of any kind.
+   c. When the stopped ticket is not the root, leave the park line on it, so its leader does not re-arm it before the owner has answered: `multica issue comment add <issue-id> --content "/note Parked by run recovery: the run on this ticket stopped. The owner decides on <root identifier>. Do not re-arm it before that reply."`. No mention of any kind. Then flip the root, unless it is `done` or `cancelled`: `multica issue status <root-id> waiting_input --no-start`, so the owner sees it waits for their answer.
 
-   d. Unsubscribe: `multica issue subscriber remove <root-id>`, and the same for `<issue-id>` when you left a park line (it defaults to you; "nothing to remove" is success). Never fail a hand-off because the park line or an unsubscribe failed; record it and continue.
+   d. Unsubscribe: `multica issue subscriber remove <root-id>`, and the same for `<issue-id>` when you left a park line (it defaults to you; "nothing to remove" is success). Never fail a hand-off because the park line, the root flip or an unsubscribe failed; record it and continue.
 
 6. **Escalate only when the guard tripped or the sweep went partial.** A complete sweep within the guard creates no issue. The escalation lists only rows of `./candidates.json` and `./wakes.json` (none when a file is missing or unreadable). First check for an open one: `multica issue search "Run recovery needs attention" --output json`. One already open: create nothing. Else create ONE issue: `multica issue create --title "Run recovery needs attention (<UTC date>)" --description-file ./escalation.md --assignee-id <workspace owner user_id> --priority high --project <project_id of the first listed ticket>` (`multica issue get <issue-id> --output json`; with no ticket listed, leave `--project` out). The description carries exactly three things:
 

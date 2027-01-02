@@ -8,7 +8,7 @@ Weekly issue hygiene (Sunday and Monday 09:00 SGT), for every issue in this work
 # Constraints
 
 - **Paginate.** `multica issue list` caps at 100 rows regardless of `--limit`. Never trust one call. Every call carries `--include-closed`: without it the list leaves out `cancelled` issues, so Rule A cannot see a cancelled parent and Rule B finds no candidate. If the snapshot total is exactly 100, abort the whole run and report a pagination failure. List no candidate from a partial snapshot.
-- **Open statuses only.** Rule A rewrites only `todo`, `in_progress`, `in_review`, `blocked` and `backlog`. Never rewrite an issue that is already `done` or `cancelled`.
+- **Open statuses only.** Rule A rewrites only `todo`, `in_progress`, `in_review`, `waiting_input`, `blocked` and `backlog`. Never rewrite an issue that is already `done` or `cancelled`.
 - **Architecture findings are exempt from Rule A.** Never rewrite an issue whose title matches `^\[A[0-9]+-[0-9]+\]`, and do not propagate through it to its descendants. The monthly architecture-review autopilot files these `backlog` findings under a run issue that it closes `done` at once; inheriting `done` would close the whole architecture backlog. Match on the title only. Exempt silently.
 - **Deletion is permanent, so the list must be exact.** Rule B lists only issues with `status == cancelled` AND `updated_at` at least 7 days old, deepest-first. If any descendant is not eligible, leave the parent out silently.
 - **Blast-radius guard.** If the candidate set exceeds 150 issues, list none and report the count. A set that large means the eligibility logic is wrong. Steady state is single digits.
