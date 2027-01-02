@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Policy ID** | DRK-POL-10 |
-| **Version** | 1.6 |
+| **Version** | 1.7 |
 | **Status** | Active |
 | **Owner** | product-owner (sets `Owner` on the roots it creates; every agent shares the resolution duty) |
 | **Applies to** | Every ticket in the workspace — main tickets, spec-review sub-tasks, phase tickets, dev sub-tasks, gate handoffs, arch/BDD findings, and autopilot-filed issues |
@@ -109,12 +109,13 @@ ticket's human owner.
  top-level comment from a run that a comment on that same ticket started, so the root's
  agent must be woken on the child.
  The root's assignee agent — a squad's leader; or, when a member or nobody holds the root,
- the agent that owns the highest ticket under it — posts ONE `## ESCALATION` on the root
- as a question card ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 5): the options,
+ the agent that owns the highest ticket under it — flips the root `waiting_input` and posts
+ ONE `## ESCALATION` on it as a question card ([Policy 05](05-sdlc-delivery-lifecycle.md) statement 5): the options,
  each under its letter, and the owner's member mention (`blocker-report`). That mention is
  the notification: it puts the card in the owner's inbox and starts no run. The owner
  answers the card with a click, or replies in its thread. The answer wakes that agent,
- which relays the decision down to the ticket that waits. No agent assigns a ticket to a member to get a decision.
+ which flips the root back to `in_progress` (unless another card on it is still open) and
+ relays the decision down to the ticket that waits. No agent assigns a ticket to a member to get a decision.
  product-owner's own comments to a person — a clarification round, a spec preview, an FYI —
  go on the root ticket too, also when the work is a sub-issue. Two things are not handoffs
  and stay as they are: a root whose deliverable awaits a human sits `in_review`
@@ -155,7 +156,7 @@ never a pinned UUID.
 - No open sub-ticket is assigned to a member, and none created after v1.5 carries `Owner` or
 keeps the owner subscribed (triage findings excepted, statement 10).
 - Every decision asked of a person is a question card on a root ticket (`run-medic`'s
-hand-off, a plain comment, excepted).
+hand-off, a plain comment, excepted), and that root sits `waiting_input` until the answer.
 - No skill, agent, squad, or autopilot contains a hardcoded member name/UUID for owner
 routing (`grep` for the workspace owner's UUID returns only the Policy 09 identity header,
 historical audit notes, and the blog domain).

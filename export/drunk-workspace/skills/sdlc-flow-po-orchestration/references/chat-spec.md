@@ -27,7 +27,7 @@ Open this when a requester talks to you in chat and no ticket holds the ask (Pol
 - Never post a preview or ask for approval on this root. The `Approved in chat` comment is the record of the approval.
 - The root's creator is you. The requester is its `Owner` property: mention that member in any later round, FYI or escalation.
 - A point found after the go-ahead (a gate finding that exposes a business question, a rule conflict, a second repo) is ONE short round on the ticket, about that point only (`multica-brainstorming` step 4).
-- **A test waiver cannot ride the chat.** Policy 02 statement 1f needs the owner's own reply in the ticket thread, and the spec gate checks for it. When the chat agreed a waiver: create the root as above but no `[S<num>]`, flip the root `blocked`, then post ONE question card on the root whose question names the surface and asks the owner to confirm the waiver there: `waive` or `test`, no recommendation. Add the §4 `Test waiver` line and open the gate when the owner's `waive` answer wakes you.
+- **A test waiver cannot ride the chat.** Policy 02 statement 1f needs the owner's own reply in the ticket thread, and the spec gate checks for it. When the chat agreed a waiver: create the root as above but no `[S<num>]`, flip the root `waiting_input`, then post ONE question card on the root whose question names the surface and asks the owner to confirm the waiver there: `waive` or `test`, no recommendation. Add the §4 `Test waiver` line and open the gate when the owner's `waive` answer wakes you.
 
 ## A root that must wait for another root
 
@@ -43,4 +43,4 @@ Create it held:
 The close of the last blocker wakes you on the root. A comment from `run-medic` with your mention on this root is the same wake: the platform's did not come. Read how each blocker ended: `multica issue get <KEY> --output json --fields status`.
 
 - **All `done`.** Flip the root `in_progress`. Check the spec against what shipped. Where the description names something that shipped under another name or shape, correct it. A rule, a scope line or a contract value that no longer holds is ONE short round on the ticket (**After the ticket exists**). Then run step 5.
-- **One `cancelled`.** What the ticket waited for was never delivered. Flip the root `blocked`, then post ONE question card to the requester: build it without that ticket, change the scope, or cancel this ticket. Create no `[S<num>]` before the answer.
+- **One `cancelled`.** What the ticket waited for was never delivered. Flip the root `waiting_input`, then post ONE question card to the requester: build it without that ticket, change the scope, or cancel this ticket. Create no `[S<num>]` before the answer.

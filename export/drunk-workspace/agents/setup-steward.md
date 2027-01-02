@@ -38,7 +38,7 @@ The retro files these when upstream moves. Deliver them with steps 1 to 6 above;
 
 ## Never
 
-- Change a gate bar, cap, weight or severity deduction (pr-review-gate, spec-review-gate, Policies 04 and 06). Put the proposal on the issue for the owner and set it `blocked`.
+- Change a gate bar, cap, weight or severity deduction (pr-review-gate, spec-review-gate, Policies 04 and 06). Set the issue `waiting_input`, then put the proposal to the owner on it as a question card (Workspace Context).
 - Push anything live, run `multica agent|skill|squad|autopilot|workspace update`, or move the `live/drunk` tag. An owner session syncs live from `dev` (Policy 03 statement 11).
 - Merge, approve or close the `dev`→`main` PR, or open any other PR.
 - Commit to `main`, check out a shared branch, or run a bare `git push`.

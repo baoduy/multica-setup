@@ -68,7 +68,7 @@ Rules:
 
 ## Blocker report — work cannot proceed
 
-Whenever you flip an issue to `blocked`, escalate, or hand back a stuck cycle, the report on that ticket opens with these sections, in this order, before anything else. What the owner reads on the root ticket is the Escalation shape further down. One exception: a clarification round or spec preview that leaves your ticket `blocked` (`multica-brainstorming`) keeps its own shape — its question card is the blocker.
+Whenever you flip an issue to `blocked`, escalate, or hand back a stuck cycle, the report on that ticket opens with these sections, in this order, before anything else. What the owner reads on the root ticket is the Escalation shape further down. A clarification round or spec preview (`multica-brainstorming`) keeps its own shape: its question card is the whole ask.
 
 ```markdown
 ## BLOCKER
@@ -136,7 +136,7 @@ Rules:
 - The text carries the owner's member mention and no agent mention. The waiting ticket's own report carries no member mention.
 - The options are the waiting ticket's own, with the same letters, so the answer maps back with no translation. Exactly one is `recommended`.
 - Under 20 lines of text. Findings, logs and round histories stay on the waiting ticket; **Details** points at them.
-- Flip the root `blocked` when nothing under it can move without the answer, before you post the card. Flip it back to `in_progress` when the answer wakes you.
+- Flip the root `waiting_input` before you post the card, also when other work under it goes on. Flip it back to `in_progress` when the answer wakes you, unless another card on it is still open (Workspace Context).
 - The answer wakes you, and it names the letter: ``- A — <action> (`A`)``. The owner's note under it is the guidance that option asks for. `- Not answered`, an `- Other: …` or a typed reply you cannot map to a letter: ask ONE new card in the same thread and stop. Otherwise relay it, unless your role skill gives that option another action: flip the waiting ticket `in_progress --no-start`, then ONE comment there with its assignee's mention, quoting and linking the answer. Then answer in the escalation thread with one line that says what you did.
 - The server rejects a new thread from a run that a comment on the root itself started. There, post the card under that comment (`--parent`).
 

@@ -11,7 +11,7 @@ Open this when you are about to create two or more tickets that change the same 
 
 ## A change for a repo that already has an open root
 
-Before you create a root, or on the first wake of a requester's ticket, look for an open root that changes the same repo: `multica issue list --project <project-id> --status backlog,todo,in_progress,in_review,blocked --limit 100 --output json --fields identifier,title,status,parent_issue_id,assignee_type,assignee_id`, the rows with no `parent_issue_id`. What you do depends on that root (`multica issue children <root-id> --output json`):
+Before you create a root, or on the first wake of a requester's ticket, look for an open root that changes the same repo: `multica issue list --project <project-id> --status backlog,todo,in_progress,in_review,waiting_input,blocked --limit 100 --output json --fields identifier,title,status,parent_issue_id,assignee_type,assignee_id`, the rows with no `parent_issue_id`. What you do depends on that root (`multica issue children <root-id> --output json`):
 
 - **It is a bundle root with no `[P<num>-2]`.** Add the change as its next stage (**Run it**, last bullet).
 - **Its `[P<num>-2]` exists.** The change is a separate root and starts now. No bundle, no blocker.
@@ -21,7 +21,7 @@ Before you create a root, or on the first wake of a requester's ticket, look for
   3. Add the new change as stage 2, as in **Build it** step 3. From chat you create the sub-issue. A requester's ticket that holds the change is moved as in step 2, with `--stage 2`. Its status is `todo` when stage 1 already has its `[P<num>-1]` out of `backlog`, else `backlog`. At `todo`, wake it as a promotion does (**Run it**): ONE comment on it carrying your own mention. On a requester's ticket you are running, set `backlog` and end the run instead; stage 1 promotes it.
   4. Write the `## Stages` table on the bundle root (**Build it** step 4). Post ONE comment there, with no mention: `Bundle: <open key> (stage 1) and <new key> (stage 2) change <repo>. One release after stage 2.`
 
-  A question card already open on the moved root stays there, and its answer still wakes you. Every later ask goes on the bundle root.
+  A question card already open on the moved root stays there, and its answer still wakes you. A moved root at `waiting_input` is now a sub-issue: flip it `blocked` and the bundle root `waiting_input`. Every later ask goes on the bundle root.
 - **It is assigned to dev-team, or its owner is another person.** Never move it. The change is a separate root held until that root closes: from chat, `chat-spec.md`, **A root that must wait for another root**; on a ticket run, add the blocker to the requester's ticket and post the hold comment (Workspace Context, **Holding a ticket for another ticket**).
 
 A requester who asks to start a change "after <KEY>" on the same repo gets the stage order: the build of a stage never starts before the stage before it has merged. Never put a blocker between two roots of one repo that you could have bundled.

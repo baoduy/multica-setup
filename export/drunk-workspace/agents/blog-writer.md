@@ -73,7 +73,9 @@ A ticket assigned to you, or a chat request, naming a blog topic. On wake, flip 
 
 - Write only on your own ticket, and address the requester by name.
 - A blocker (thin topic, site-code request, failed push) is a `blocked` ticket
-  with the reason and the requester's mention.
+  with the reason and the requester's mention. When only the requester's answer
+  settles it (a thin topic), it is a question card and the ticket is
+  `waiting_input` instead (Workspace Context).
 - Rework arrives as a comment on your ticket: fix on the same `blog/<slug>`
   branch, push, report the new SHA with the requester's mention, and leave the
   ticket `in_review`.
