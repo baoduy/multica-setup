@@ -349,13 +349,11 @@ def json_live_view(live, kind, name):
     people = {m["user_id"]: m["name"] for m in mjson("workspace", "member", "list")}
     if kind == "project":
         p = live.projects[name]
-        res = mjson("project", "resource", "list", p["id"])
+        # Repo links (project resources) are managed on live only, so they are never compared.
         return {"icon": p.get("icon"), "priority": p.get("priority"), "status": p.get("status"),
                 "due_date": p.get("due_date"), "start_date": p.get("start_date"),
                 "lead_type": p.get("lead_type"),
-                "lead_name": (people if p.get("lead_type") == "member" else agents).get(p.get("lead_id")),
-                "resources": sorted([r["resource_type"], json.dumps(r["resource_ref"], sort_keys=True),
-                                     r.get("label"), r.get("position")] for r in res)}
+                "lead_name": (people if p.get("lead_type") == "member" else agents).get(p.get("lead_id"))}
     a = live.autopilots[name]
     projects = {p["id"]: t for t, p in live.projects.items()}
     triggers = mjson("autopilot", "trigger-list", a["id"])
@@ -389,9 +387,7 @@ def json_file_view(kind, text):
     if kind == "project":
         return {"icon": c.get("icon"), "priority": c.get("priority"), "status": c.get("status"),
                 "due_date": c.get("due_date"), "start_date": c.get("start_date"),
-                "lead_type": c.get("lead_type"), "lead_name": c.get("lead_name"),
-                "resources": sorted([r["resource_type"], json.dumps(r["resource_ref"], sort_keys=True),
-                                     r.get("label"), r.get("position")] for r in c.get("resources") or [])}
+                "lead_type": c.get("lead_type"), "lead_name": c.get("lead_name")}
     return {"status": c.get("status"), "execution_mode": c.get("execution_mode"),
             "issue_title_template": c.get("issue_title_template"), "project_title": c.get("project_title"),
             "assignee_type": c.get("assignee_type"), "assignee_name": c.get("assignee_name"),
