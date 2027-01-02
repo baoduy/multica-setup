@@ -5,11 +5,16 @@ Open this when a requester talks to you in chat and no ticket holds the ask (Pol
 ## Before the go-ahead
 
 - Classify first (`SKILL.md`). Only a feature or enhancement (Workflow B) ends in the steps below. For any other workflow, say which one it is and ask whether to file the ticket.
+- List the parts of the ask, attached and linked documents included (`multica-brainstorming` step 1). Parts in different repos are separate roots, each with its own preview. Open work in a repo changes how its part is filed (the bundle bullet below), never whether it is.
 - Research as on a ticket: checkout, CodeGraph first. Cite `file:line` in your chat messages, never in the spec.
 - Ask every question in the chat, and show the preview there. Nothing is left for the ticket.
 - Two or more changes to one repo run as a bundle root (`bundle-root.md`). So does a change for a repo that already has an open root: check for one before step 3 (`bundle-root.md`, **A change for a repo that already has an open root**). Each sub-issue's description opens with the preview the chat approved for that piece, headed `Preview approved in chat — <requester>, <date>`. That piece's run writes its spec from that preview and posts none.
+- Before you ask for the go-ahead, check the list: every part is in a preview shown, or the requester answered "leave it out" to a question that named it.
+- A go-ahead on only some of the previews creates nothing yet: settle the other parts first, then create every ticket in one run.
 
 ## On the go-ahead (one run)
+
+Several previews: run steps 2–3 for each of them first. Then put each root's key into the other specs' `Not in this change` lines (`multica issue update <id> --description-file ./spec.md --no-start`), and only then run steps 4–5 on each root.
 
 1. **Requester.** The person in this run's **On Behalf Of** block. Resolve the member: `multica workspace member list --output json`, the entry with that name or email, its `user_id`. No block, or no match: ask for their Multica name in the chat. Never guess, and never fall back to the workspace owner.
 2. **Spec.** Write it into `./spec.md` per Workflow B step 2, built from the approved preview. Each Decisions line of the preview becomes one §4 Decisions line, `<date> · <who> · <decision>`. Key decisions only: each answer that settled a rule, a scope line, a contract value or a trade-off. No questions, no rejected options, no chat text. Then run the Workflow B step 3 coverage self-check on it.
@@ -17,10 +22,10 @@ Open this when a requester talks to you in chat and no ticket holds the ask (Pol
    `multica issue create --title "<prefix> <plain title>" --project <project-id> --assignee-id <your agent id> --status in_progress --no-start --property "Owner=<requester user_id>" --description-file ./spec.md`
    `--no-start` is mandatory: without it the create starts a second run of yourself. The prefix is `[Feature]` or `[Enhance]`. Add the labels `main` + `feature` (`multica issue label add`), as at intake. Delete `./spec.md`.
 4. **Record.** ONE comment on the root, with no mention:
-   `Approved in chat — <requester>, <date>. Ask: <the request in the requester's words, 1–2 sentences>. Coverage self-check: <n> §3 parts walked, <m> scenarios added.`
+   `Approved in chat — <requester>, <date>. Ask: <the request in the requester's words, 1–2 sentences>. Coverage self-check: <n> §3 parts walked, <m> scenarios added. Parts of the ask: <part> — this ticket | <KEY> | LEFT OUT; …`
    It stands in for the `Original request` comment and for the rounds. Nothing else from the chat goes on the ticket.
 5. **Gate.** Create `[S<num>]` as in Workflow B step 4, with the requester's subscription removed from it. Its verdict wakes you on the ticket. Workflows B and C continue there as on any root.
-6. **Reply in the chat.** Give the root key and the `[S<num>]` key. Say that the spec gate runs now, and that you ask again only when the gate finds a business question or fails 5 rounds.
+6. **Reply in the chat.** Give the root key and the `[S<num>]` key. List every part of the ask with its ticket key, or `LEFT OUT`. Say that the spec gate runs now, and that you ask again only when the gate finds a business question or fails 5 rounds.
 
 ## After the ticket exists
 

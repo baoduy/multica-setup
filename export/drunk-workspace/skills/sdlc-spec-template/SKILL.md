@@ -86,8 +86,8 @@ A change that stays inside one repo, adds no dependency and changes no public su
 
 ## 4. Scope
 - **Repos / packages:** <every repo the change touches — one per bullet, each with what changes in one clause. Include consumers that must be updated and repos that only need a version bump. Names only, never a file or class.>
-- **Not in this change:** <one per bullet>
-- **Decisions:** `2026-09-15 · <who> · <decision in one sentence>`
+- **Not in this change:** <one per bullet. A part of the ask that another ticket carries ends with that ticket's key>
+- **Decisions:** `2026-09-15 · <who> · <decision in one sentence>`; a part of the ask the requester dropped: `2026-09-15 · <who> · Left out of the ask: <part>` (Policy 06 statement 1b)
 - **Open questions:** none
 
 ## 5. Acceptance criteria
