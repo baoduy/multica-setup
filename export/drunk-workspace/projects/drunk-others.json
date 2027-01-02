@@ -9,39 +9,5 @@
   "lead_type": "agent",
   "lead_name": "product-owner",
   "lead_source_id": "1673352f-712c-4872-b565-58105408d2fc",
-  "resources": [
-    {
-      "resource_type": "github_repo",
-      "resource_ref": {
-        "url": "https://github.com/baoduy/agents-and-skills"
-      },
-      "label": null,
-      "position": 0
-    },
-    {
-      "resource_type": "github_repo",
-      "resource_ref": {
-        "url": "https://github.com/baoduy/website-hook.git"
-      },
-      "label": null,
-      "position": 1
-    },
-    {
-      "resource_type": "github_repo",
-      "resource_ref": {
-        "url": "https://github.com/baoduy/drunk.charts.git"
-      },
-      "label": null,
-      "position": 2
-    },
-    {
-      "resource_type": "github_repo",
-      "resource_ref": {
-        "url": "https://github.com/baoduy/entraid-mcp-server.git"
-      },
-      "label": null,
-      "position": 3
-    }
-  ],
   "description_file": "projects/drunk-others.description.md"
 }

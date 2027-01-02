@@ -9,15 +9,5 @@
   "lead_type": "member",
   "lead_name": "drunkcoding",
   "lead_source_id": "04aadf2b-6674-4791-97e6-f8360575f317",
-  "resources": [
-    {
-      "resource_type": "github_repo",
-      "resource_ref": {
-        "url": "https://github.com/baoduy/multica-setup"
-      },
-      "label": null,
-      "position": 0
-    }
-  ],
   "description_file": "projects/drunk-setup.description.md"
 }
