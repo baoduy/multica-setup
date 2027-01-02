@@ -36,6 +36,7 @@ Where your role skill already defines the procedure — product-owner's Workflow
 | "They answered every question, so the preview is approved" | Answers release the preview, not the spec. Post it and wait for `approved`. |
 | "The requester decided it, so the spec can say it" | A decision that waives a gate rule fails the gate. Raise it in the round (step 4). The one exception is the ticket owner's test waiver on code that never ships (step 4). |
 | "I'll fold this new finding into the spec quietly" | Something new after approval re-opens step 2 with a short round. |
+| "The message names one repo, so the rest of the attached document is out" | The document is the ask. Every part gets a ticket or the requester's own "leave it out". |
 | "One more question round is cheap" | Every round costs the requester a reply round-trip. Ask everything independent now. |
 
 ## Checklist
@@ -64,6 +65,12 @@ The ticket is context, not just the code:
 - Pipeline YAML, build scripts and chart values are NOT in the code graph — read those files directly. A claim about a document (README, `docs/` page, design file) is checked against the document itself, never against a code inventory of it.
 
 **Assess scope before detail.** If the request is several independent subsystems, say so in the first round and help decompose it into separate tickets rather than refining a design that should be three designs. Each piece gets its own ticket → design → delivery cycle. product-owner files pieces that change the same repo as staged sub-issues of ONE bundle root (Policy 05 statement 1c); the stage plan is the guess on the scope question.
+
+**List the parts of the ask** (Policy 06 statement 1b). The ask is the message plus every document it attaches or links as the requirement. Read all of it, and write down each separate thing to build or change with the repo that owns it. Check out every one of those repos, not only the one the message names: a repo named in the message places one part, it does not narrow the ask.
+
+- The list goes into the first round, and your guess on scope is ALL of it. Never recommend leaving a part out. "It is another repo", "it needs its own ticket" and "that repo has open work" decide how a part is filed, never whether.
+- Never offer "only <one part>" as a scope option. A part you think the requester may not want gets its own question that names it: "Build <part> too?", options `yes` (recommended) and `leave it out`.
+- When the document and the message disagree on how wide the ask is, take the wider reading as your guess.
 
 ## 2. Clarify
 
@@ -133,6 +140,7 @@ Options differ in behaviour, scope or contract — never in classes, layers or f
 
 ONE card, before any spec is written. Its text mentions the requester and holds:
 
+- **Parts of your ask** — first, whenever the ask has two or more parts: one line per part, `<part> — <repo> — this ticket | own ticket | LEFT OUT (your answer, <date>)`.
 - **Summary** — two sentences: what changes, who benefits.
 - **Done means** — the result a person can observe when the change works.
 - **Rules** — each business rule, with its agreed examples.
@@ -166,7 +174,7 @@ Re-read it with fresh eyes and fix inline — one pass, no loop:
 
 1. **Placeholders** — any "TBD", "TODO", empty section, or vague requirement?
 2. **Consistency** — do sections contradict each other, or the approved preview?
-3. **Coverage** — every preview decision is recorded; every agreed example is a scenario.
+3. **Coverage** — every part of the ask is carried, ticketed or left out by the requester; every preview decision is recorded; every agreed example is a scenario.
 4. **Scope** — is this one deliverable, or does it need splitting into separate tickets? Same-repo pieces are staged sub-issues of one bundle root.
 5. **Ambiguity** — could a requirement be read two ways? It is a question for the requester, not your pick.
 
@@ -184,6 +192,7 @@ The conversation is the dialogue, in plain text: a chat has no question card. St
 
 - **A round is one chat message.** Replies are fast, so ask a few questions at a time, the most important first, each numbered and with its **Guess:**. Play back what you understood before you go on.
 - **Finish every question in the chat.** Walk the whole **Cover these before the preview** list and pass the stop test (step 2) before the preview. A question left for the ticket costs the requester a second trip.
+- **One preview per ticket.** Each `own ticket` part gets its own preview, all shown before you ask for the go-ahead. The chat is not finished while a part has no ticket and no "leave it out" from the requester.
 - **Show the preview in the chat** (step 4). End it with: "Reply `approved` and I create the ticket, or name the lines to change."
 - **The go-ahead is the approval.** A written reply that clearly says to go ahead (`approved`, `ok`, `yes, create it`) approves the preview as shown. A reply that changes or adds a line starts a new round: show the changed preview and ask again. A go-ahead before any preview approves nothing: answer with ONE message that holds the questions still open, your guess on each, and the preview built on those guesses. List each such guess under Decisions as `guess — <answer>`, so the next go-ahead covers it.
 - **Record decisions, never the conversation.** The ticket gets the key decisions as Decisions lines (`<date> · <who> · <decision>`): each answer that settled a rule, a scope line, a contract value or a trade-off. Never paste or summarise the chat on a ticket.
