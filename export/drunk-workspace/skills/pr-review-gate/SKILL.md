@@ -143,6 +143,21 @@ grep -E '(^|/)(Directory\.Packages\.props|[^/]+\.(cs|fs)proj|package\.json|packa
 - **Dependencies.** Read the diff of each manifest listed. For a package the diff adds or bumps, run the stack's audit from the checkout: `dotnet list package --vulnerable --include-transitive`, `npm audit --omit=dev --audit-level=high` (`pnpm audit --prod --audit-level high`), or `pip-audit` where the host has it. A high or critical advisory is `blocking` on a package the diff adds, and on one it bumps when a fixed version exists; when none exists, state it under `Noted at merge`. An audit you could not run is stated as `Dependency audit: not run (<why>)`, never a silent pass.
 - **A package the diff adds is the one meant.** Resolve it on the official registry (`dotnet package search <id> --exact-match`, `npm view <name> time.created repository.url`, `pip index versions <name>`) and check its publisher and repository against the brief or the vendor's documentation. A name that does not resolve, a look-alike of a known package, or a package days old with no history is `blocking (critical)`: a model can invent or mistype a package name, and attackers register those names.
 
+**SonarCloud checks — mechanical, `drunk-pulumi-azure-components`, `drunk-pulumi-cloudflare-components` and `drunk-pulumi-intune-components` only** (Policy 04 statement 5c). Run them after the CI wait (Merge conditions and CI handling), once the SonarCloud check on the head has finished, and score what they show. The API needs no token:
+
+```bash
+P=baoduy_${R#*/}
+HEAD=$(gh pr view $PR -R $R --json headRefOid -q .headRefOid)
+curl -s "https://sonarcloud.io/api/project_pull_requests/list?project=$P" | jq -r --arg n "$PR" '.pullRequests[] | select(.key == $n) | .commit.sha'   # must equal $HEAD
+curl -s "https://sonarcloud.io/api/issues/search?componentKeys=$P&pullRequest=$PR&resolved=false&ps=500" > .pr-review/$PR/sonar-issues.json
+curl -s "https://sonarcloud.io/api/qualitygates/project_status?projectKey=$P&pullRequest=$PR" > .pr-review/$PR/sonar-gate.json
+```
+
+- **Open issues.** Each issue in `sonar-issues.json`, at any severity, is a `blocking` finding at its `file:line` (`component` after the `:`, `line`), with its `rule` key as the rule-id. Score it in Correctness & logic for type `BUG`, Security for `VULNERABILITY`, Style & conventions for `CODE_SMELL`. The one exception is an issue the Build report's `CI parity` row lists as intended, with a reason the code bears out (Pulumi's `new Resource(...)` registers the resource by construction, so `typescript:S1848` on it holds). A reason that does not hold is the `blocking` finding. LEFT OPEN never exempts a SonarCloud issue.
+- **Quality Gate.** `projectStatus.status` `ERROR` in `sonar-gate.json` is a `blocking` finding naming each condition whose `status` is `ERROR`, unless every one of them is `new_reliability_rating`, `new_security_rating` or `new_maintainability_rating` and every open issue is an intended one you accepted.
+- **Not analysed.** The PR's `commit.sha` still differs from `$HEAD` after the CI wait → state `SonarCloud pending` under `Noted at merge` and merge on score. Where the owner has set branch protection on `dev` requiring the SonarCloud check, it holds the merge (a refused merge is MERGE_FAILED).
+- `report.md` lists each intended issue you accepted as `<rule> <file:line> — <reason>` under `SonarCloud intended (owner: mark Accepted)`. The report comment carries it to the PR, where the owner, who has the SonarCloud login, accepts them.
+
 If diff exceeds ~3,000 changed lines: review file-by-file in priority order (security-sensitive and public-API files first). Size never thins the review: every hand-written file gets every pass. Only generated code, lockfiles, snapshots and vendored files may be skimmed, and the report names them. Size alone never blocks the merge — it goes in the report.
 
 ## Phase 3 — Score
@@ -203,7 +218,7 @@ Every run ends with score announcement on Multica side (a comment on your own re
 Score: X.X / 10  →  {APPROVED & MERGED | REWORK round N | ESCALATED (owner options) | MERGE_FAILED (to dev-leader) | OWNER_MERGED}
 Built right: X/10 · Right thing: X/10
 Release review: <none | trigger(s) with file:line, labelled release-review>
-Noted at merge: <none | CI pending / CI red not caused by this PR / coverage unknown / large diff / advisory with no fixed version / dependency audit not run>
+Noted at merge: <none | CI pending / CI red not caused by this PR / coverage unknown / large diff / advisory with no fixed version / dependency audit not run / SonarCloud pending>
 Top findings:
 1. [severity] file:line — one line
 Merged with: <none | ONE line: each in-scope nit and the one important as [severity] <rule-id or category> file:line, separated by "; " — APPROVED only>
