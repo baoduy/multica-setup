@@ -103,7 +103,7 @@ You never contact a person: no member mention, and your sub-task is never assign
 
 dev-leader flips your sub-task `in_progress --no-start` and mentions you with the owner's reply quoted and linked — that mention is the wake. The reply is on the root ticket: confirm its author is a member, the resolved owner, then:
 
-- **A** — re-check `gh pr view --json state,headRefOid`. Still `OPEN` at the head you escalated → merge (`gh pr merge --merge`, verify MERGED), post a plain comment "merged on the owner's decision" naming the owner and linking the reply, pin `Gate verdict` = OWNER_MERGED (leave `Gate score` at your last score), flip `done`. The head moved → re-review in full instead. No `release-review` label: the owner has just reviewed it.
+- **A** — re-check `gh pr view --json state,headRefOid`. Still `OPEN` at the head you escalated → add the `release-review` label when the PR holds a `(MINOR)` commit, then merge (`gh pr merge --merge`, verify MERGED), post a plain comment "merged on the owner's decision" naming the owner and linking the reply, pin `Gate verdict` = OWNER_MERGED (leave `Gate score` at your last score), flip `done`. The head moved → re-review in full instead.
 - **B** — this is a normal re-review once the fix lands: END with APPROVED or ESCALATED. Never a REWORK verdict at `Gate round` = 3.
 
 ## Leftover findings (non-gating / out-of-scope)
